@@ -1,0 +1,3041 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>名前バトル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070914; --panel:#11142b; --panel2:#171b38; --ink:#f5f6ff; --muted:#a7abd0;
+  --yellow:#ffd400; --cyan:#25e6ff; --red:#ff3355; --violet:#9b5cff; --line:#2b3060;
+  --aura:#25e6ff; --element:#25e6ff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(155,92,255,.35), transparent 60%),
+    radial-gradient(800px 480px at -10% 30%, rgba(37,230,255,.22), transparent 60%),
+    radial-gradient(700px 500px at 50% 115%, rgba(255,51,85,.20), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"Zen Kaku Gothic New",system-ui,sans-serif;
+  min-height:100svh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse at 50% 35%,#000 30%,transparent 80%);
+}
+.wrap{position:relative;max-width:560px;margin:0 auto;padding:18px 16px 40px}
+.screen{display:none}
+.screen.active{display:block;animation:screenIn .35s ease both}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.display{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:.02em}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
+/* ---------- HOME ---------- */
+.kicker{text-align:center;color:var(--cyan);font-weight:900;letter-spacing:.35em;font-size:12px;margin:14px 0 2px}
+h1.title{
+  margin:0;text-align:center;font-size:clamp(56px,17vw,92px);line-height:1.04;
+  color:#fff;
+  text-shadow:4px 4px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 0 34px rgba(37,230,255,.55);
+}
+h1.title .y{color:var(--yellow)}
+.lead{text-align:center;font-weight:900;font-size:clamp(17px,5vw,21px);line-height:1.55;margin:14px 4px 4px}
+.lead b{color:var(--yellow)}
+.lead .c{color:var(--cyan)}
+.sub{text-align:center;color:var(--muted);font-weight:700;font-size:14px;line-height:1.6;margin:6px 8px 20px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:22px;padding:20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+label.name-label{display:block;font-weight:900;font-size:14px;letter-spacing:.12em;color:var(--muted);margin-bottom:8px}
+#nameInput{
+  width:100%;min-height:64px;border-radius:16px;border:3px solid var(--line);
+  background:#0a0d22;color:#fff;font-size:28px;font-weight:900;text-align:center;
+  padding:10px 12px;font-family:inherit;
+}
+#nameInput::placeholder{color:#565c8f;font-size:20px}
+#nameInput:focus{border-color:var(--cyan);outline:none;box-shadow:0 0 0 4px rgba(37,230,255,.25)}
+.shake{animation:shakeX .4s ease}
+@keyframes shakeX{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.big-btn{
+  width:100%;min-height:64px;margin-top:14px;border:none;border-radius:16px;
+  background:linear-gradient(180deg,#ffe45c,var(--yellow) 55%,#f5a400);
+  color:#191200;font-size:23px;font-weight:900;letter-spacing:.06em;
+  box-shadow:0 6px 0 #9a6500,0 14px 30px rgba(255,212,0,.28);
+  transition:transform .08s ease,box-shadow .08s ease;
+}
+.big-btn:active{transform:translateY(5px);box-shadow:0 1px 0 #9a6500}
+.ghost-btn{
+  min-height:52px;border-radius:14px;border:2px solid var(--line);background:#0d1026;color:var(--ink);
+  font-size:16px;font-weight:900;padding:10px 16px;
+}
+.ghost-btn:active{transform:translateY(2px)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.step{background:rgba(13,16,38,.75);border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.step .n{font-family:"Dela Gothic One";color:var(--yellow);font-size:22px}
+.step p{margin:4px 0 0;font-size:13px;font-weight:900;line-height:1.45}
+.best-line{text-align:center;margin-top:16px;font-weight:900;color:var(--muted);font-size:14px;min-height:20px}
+.best-line b{color:var(--yellow);font-size:18px}
+.ranking{margin-top:14px}
+.ranking h2{font-size:14px;letter-spacing:.25em;color:var(--muted);text-align:center;margin:0 0 8px}
+.rank-row{display:flex;align-items:center;gap:10px;background:rgba(13,16,38,.75);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px;font-weight:900}
+.rank-row .pos{font-family:"Dela Gothic One";color:var(--yellow);width:34px}
+.rank-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-row .ep{color:var(--muted);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-row .st{font-family:"Dela Gothic One";color:var(--cyan)}
+.foot-note{text-align:center;color:#6d72a3;font-size:12px;font-weight:700;margin-top:18px;line-height:1.7}
+.rights-note{margin-top:28px;padding:16px 14px 4px;border-top:2px solid var(--line);text-align:center;color:#c9cdea;font-size:16px;font-weight:700;line-height:1.75}
+
+/* ---------- ANALYSIS ---------- */
+.analyze-box{padding-top:8vh;text-align:center}
+.analyze-title{font-size:clamp(26px,8vw,38px);margin:0;text-shadow:3px 3px 0 #000}
+.analyze-title .c{color:var(--cyan)}
+.char-stage{position:relative;height:230px;margin:10px 0 4px;display:flex;align-items:center;justify-content:center}
+.char-row{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;max-width:100%}
+.name-char{
+  font-family:"Dela Gothic One";font-size:clamp(40px,13vw,72px);line-height:1;color:#fff;
+  text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 0 22px var(--aura);
+  transition:transform 1.15s cubic-bezier(.55,-0.1,.25,1),opacity 1.15s ease;
+  will-change:transform;
+}
+.orb{
+  position:absolute;left:50%;top:50%;width:26px;height:26px;border-radius:50%;
+  transform:translate(-50%,-50%) scale(0);opacity:0;
+  background:radial-gradient(circle,#fff 0%,var(--aura) 45%,transparent 72%);
+  box-shadow:0 0 60px 30px var(--aura);
+}
+.orb.on{animation:orbPulse 1s ease both}
+@keyframes orbPulse{0%{transform:translate(-50%,-50%) scale(0);opacity:0}35%{opacity:1}70%{transform:translate(-50%,-50%) scale(3.2);opacity:1}100%{transform:translate(-50%,-50%) scale(9);opacity:0}}
+.scan-lines{min-height:96px;text-align:left;max-width:400px;margin:0 auto;font-weight:900;font-size:16px;line-height:2}
+.scan-lines div{opacity:0;transform:translateX(-12px);transition:all .3s ease;color:var(--muted)}
+.scan-lines div.on{opacity:1;transform:none}
+.scan-lines div b{color:var(--cyan)}
+.scan-bar{height:12px;border-radius:999px;background:#0d1026;border:2px solid var(--line);overflow:hidden;max-width:400px;margin:14px auto 0}
+.scan-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--yellow));transition:width .35s ease}
+
+/* ---------- REVEAL / RESULT CARD ---------- */
+.pop{animation:popOut .65s cubic-bezier(.2,1.6,.35,1) both}
+@keyframes popOut{0%{opacity:0;transform:scale(.25) rotate(-4deg)}60%{opacity:1;transform:scale(1.06) rotate(1deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.hero-card{
+  position:relative;border-radius:26px;padding:26px 20px 22px;text-align:center;overflow:hidden;
+  background:
+    radial-gradient(420px 260px at 50% -60px,color-mix(in srgb,var(--aura) 45%,transparent),transparent 70%),
+    linear-gradient(180deg,#1a1f45,#0d1026 70%);
+  border:3px solid var(--aura);
+  box-shadow:0 0 0 4px #000,0 0 44px color-mix(in srgb,var(--aura) 65%,transparent),0 24px 60px rgba(0,0,0,.6);
+}
+.hero-card::before{
+  content:"";position:absolute;inset:-40%;pointer-events:none;opacity:.35;
+  background:conic-gradient(from 0deg,transparent 0 12deg,color-mix(in srgb,var(--aura) 55%,transparent) 12deg 18deg,transparent 18deg 36deg,color-mix(in srgb,var(--aura) 55%,transparent) 36deg 42deg,transparent 42deg 60deg,color-mix(in srgb,var(--aura) 55%,transparent) 60deg 66deg,transparent 66deg 84deg,color-mix(in srgb,var(--aura) 55%,transparent) 84deg 90deg,transparent 90deg 108deg,color-mix(in srgb,var(--aura) 55%,transparent) 108deg 114deg,transparent 114deg 132deg,color-mix(in srgb,var(--aura) 55%,transparent) 132deg 138deg,transparent 138deg 156deg,color-mix(in srgb,var(--aura) 55%,transparent) 156deg 162deg,transparent 162deg 180deg,color-mix(in srgb,var(--aura) 55%,transparent) 180deg 186deg,transparent 186deg 204deg,color-mix(in srgb,var(--aura) 55%,transparent) 204deg 210deg,transparent 210deg 228deg,color-mix(in srgb,var(--aura) 55%,transparent) 228deg 234deg,transparent 234deg 252deg,color-mix(in srgb,var(--aura) 55%,transparent) 252deg 258deg,transparent 258deg 276deg,color-mix(in srgb,var(--aura) 55%,transparent) 276deg 282deg,transparent 282deg 300deg,color-mix(in srgb,var(--aura) 55%,transparent) 300deg 306deg,transparent 306deg 324deg,color-mix(in srgb,var(--aura) 55%,transparent) 324deg 330deg,transparent 330deg 348deg,color-mix(in srgb,var(--aura) 55%,transparent) 348deg 354deg,transparent 354deg);
+  animation:rays 26s linear infinite;
+}
+@keyframes rays{to{transform:rotate(360deg)}}
+.hero-card>*{position:relative}
+.rarity-stamp{
+  display:inline-block;font-family:"Dela Gothic One";font-size:30px;line-height:1;
+  color:#0b0d20;background:linear-gradient(180deg,#fff,var(--aura));
+  border:3px solid #000;border-radius:12px;padding:8px 18px 6px;transform:rotate(-4deg);
+  box-shadow:0 0 26px var(--aura);
+  animation:stamp .5s .25s cubic-bezier(.2,2,.4,1) both;
+}
+@keyframes stamp{from{opacity:0;transform:rotate(-16deg) scale(2.6)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+.rarity-label{display:block;margin-top:8px;font-weight:900;letter-spacing:.3em;font-size:12px;color:var(--aura)}
+.aura-name{margin:14px 0 2px;font-family:"Dela Gothic One";font-size:clamp(38px,12vw,64px);line-height:1.15;word-break:break-all}
+.aura-name span{
+  display:inline-block;color:#fff;
+  text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,
+    0 0 14px var(--aura),0 0 34px var(--aura),0 0 64px var(--aura);
+  animation:auraFloat 2.2s ease-in-out infinite;
+}
+@keyframes auraFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.epithet{font-size:clamp(20px,6vw,27px);font-weight:900;color:var(--yellow);text-shadow:2px 2px 0 #000;margin:6px 0 0;line-height:1.4}
+.image-line{color:#dfe3ff;font-weight:700;line-height:1.75;font-size:15px;margin:12px 2px 0}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.tag{border:2px solid var(--line);background:rgba(7,9,20,.65);border-radius:999px;padding:6px 14px;font-weight:900;font-size:13px}
+.tag b{color:var(--cyan)}
+.tag .y{color:var(--yellow)}
+.ability-box{margin-top:14px;background:rgba(7,9,20,.65);border:2px dashed color-mix(in srgb,var(--aura) 70%,#000);border-radius:16px;padding:12px 14px;text-align:left}
+.ability-box .ab-name{font-weight:900;font-size:18px;color:var(--yellow)}
+.ability-box p{margin:4px 0 0;color:#cfd4ff;font-weight:700;font-size:14px;line-height:1.65}
+.stats{margin-top:16px;text-align:left}
+.stat-row{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:10px;margin-bottom:9px;font-weight:900}
+.stat-row .lb{font-size:14px;letter-spacing:.08em}
+.stat-row .vl{font-family:"Dela Gothic One";text-align:right;font-size:19px}
+.stat-bar{height:16px;border-radius:999px;background:#0a0d22;border:2px solid #000;overflow:hidden}
+.stat-bar i{display:block;height:100%;width:0;border-radius:999px;transition:width .9s cubic-bezier(.2,.9,.3,1)}
+.power-line{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;border-top:2px solid var(--line);padding-top:12px;font-weight:900}
+.power-line .pw{font-family:"Dela Gothic One";font-size:36px;color:var(--yellow);text-shadow:2px 2px 0 #000}
+.weak-line{color:var(--muted);font-weight:700;font-size:13px;margin-top:6px;text-align:left}
+.reveal-actions{margin-top:18px}
+
+/* ---------- BATTLE ---------- */
+.battle-top{display:flex;align-items:center;gap:10px;margin-top:6px}
+.stage-badge{flex:1;text-align:center}
+.stage-badge .lb{font-size:11px;font-weight:900;letter-spacing:.35em;color:var(--muted)}
+.stage-badge .num{font-family:"Dela Gothic One";font-size:52px;line-height:1;color:#fff;text-shadow:3px 3px 0 #000,0 0 24px rgba(37,230,255,.6)}
+.stage-badge .num.tick{animation:tick .3s ease}
+@keyframes tick{0%{transform:scale(1.45);color:var(--yellow)}100%{transform:scale(1)}}
+.zone-name{text-align:center;font-weight:900;color:var(--muted);font-size:14px;letter-spacing:.15em;min-height:20px}
+.milestones{display:flex;gap:6px;margin:10px 0 4px}
+.milestone-labels{display:flex;gap:6px;margin:0 0 12px}
+.milestone-labels span{flex:1;text-align:center;font-size:11px;font-weight:900;color:var(--muted)}
+.stage-badge .num.big-num{font-size:40px}
+.fighter.transformed{filter:drop-shadow(0 0 24px #ff5ad2) saturate(1.7)}
+.milestones i{flex:1;height:8px;border-radius:999px;background:#1c2050;border:1px solid #000}
+.milestones i.on{background:linear-gradient(90deg,var(--cyan),var(--yellow));box-shadow:0 0 12px rgba(255,212,0,.7)}
+.arena{
+  position:relative;height:360px;border-radius:24px;overflow:hidden;border:3px solid var(--line);
+  background:linear-gradient(180deg,#123a6e 0%,#1d6e5a 62%,#0d3a2a 62.2%,#082418 100%);
+  box-shadow:0 20px 50px rgba(0,0,0,.55);
+  transition:background .6s ease;
+}
+.arena.zone2{background:linear-gradient(180deg,#1b2a4a 0%,#27504a 62%,#122e28 62.2%,#081a15 100%)}
+.arena.zone3{background:linear-gradient(180deg,#4a1408 0%,#8a2c0d 62%,#4a1c08 62.2%,#260d04 100%)}
+.arena.zone4{background:linear-gradient(180deg,#274b7a 0%,#7fb6d9 62%,#cfe9f7 62.2%,#8fc3e2 100%)}
+.arena.zone5{background:linear-gradient(180deg,#2a1a6e 0%,#5a3aa8 62%,#2c1c5c 62.2%,#170d38 100%)}
+.arena.zone6{background:linear-gradient(180deg,#160818 0%,#3d0f2e 62%,#240818 62.2%,#12040e 100%)}
+.arena.final{border-color:var(--red);box-shadow:0 0 0 3px #000,0 0 44px rgba(255,51,85,.65)}
+.arena.close{border-color:var(--yellow);box-shadow:0 0 0 3px #000,0 0 38px rgba(255,212,0,.55)}
+.arena.shake-hard{animation:shakeHard .45s ease}
+@keyframes shakeHard{0%,100%{transform:none}15%{transform:translate(-9px,5px) rotate(-1deg)}35%{transform:translate(8px,-6px) rotate(1deg)}55%{transform:translate(-7px,-4px)}75%{transform:translate(6px,4px)}}
+.speed-lines{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:repeating-linear-gradient(100deg,transparent 0 46px,rgba(255,255,255,.16) 46px 50px,transparent 50px 110px);
+  animation:linesMove .35s linear infinite}
+.speed-lines.on{opacity:1}
+@keyframes linesMove{to{background-position:220px 0}}
+.fighter{position:absolute;bottom:52px;width:150px;height:190px;transition:transform .18s ease,opacity .3s ease;filter:drop-shadow(0 14px 10px rgba(0,0,0,.45))}
+.fighter svg{width:100%;height:100%;overflow:visible}
+#heroFig{left:16px;color:var(--element)}
+#enemyFig{right:16px;color:#ff5470}
+#enemyFig.boss{width:190px;height:240px;bottom:44px}
+.fighter.lunge-r{transform:translateX(64px) rotate(4deg)}
+.fighter.lunge-l{transform:translateX(-64px) rotate(-4deg)}
+.fighter.hit{animation:hitFlash .3s ease}
+@keyframes hitFlash{0%{filter:brightness(3) drop-shadow(0 0 18px #fff)}100%{filter:drop-shadow(0 14px 10px rgba(0,0,0,.45))}}
+.fighter.dead{opacity:0;transform:translateY(46px) rotate(-14deg) scale(.85)}
+.fighter.fallen{transform:translateY(58px) rotate(-72deg);opacity:.75;transform-origin:50% 90%}
+.shadow-ellipse{position:absolute;bottom:40px;width:130px;height:22px;border-radius:50%;background:rgba(0,0,0,.4)}
+.hp-zone{position:absolute;top:12px;width:44%;z-index:5}
+.hp-zone.left{left:12px}.hp-zone.right{right:12px;text-align:right}
+.hp-name{font-weight:900;font-size:15px;text-shadow:2px 2px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-bar{height:18px;border:3px solid #000;border-radius:999px;background:rgba(0,0,0,.55);overflow:hidden;margin-top:4px}
+.hp-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#37e05c,#a6ff5e);transition:width .45s cubic-bezier(.2,.9,.3,1)}
+.hp-zone.right .hp-bar i{background:linear-gradient(90deg,#ff3355,#ff8a3d);margin-left:auto}
+.hp-bar.low i{background:linear-gradient(90deg,#ff3355,#ffd400)!important}
+.hp-bar.low{animation:lowPulse .55s ease-in-out infinite alternate}
+@keyframes lowPulse{from{filter:brightness(1)}to{filter:brightness(1.6)}}
+.hp-num{font-family:"Dela Gothic One";font-size:15px;text-shadow:2px 2px 0 #000;margin-top:3px}
+.gauge{height:10px;border:2px solid #000;border-radius:999px;background:rgba(0,0,0,.55);overflow:hidden;margin-top:5px}
+.gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--cyan),var(--yellow));transition:width .3s ease}
+.vs-mark{position:absolute;top:52px;left:50%;transform:translateX(-50%) rotate(-6deg);font-family:"Dela Gothic One";font-size:30px;color:var(--yellow);text-shadow:3px 3px 0 #000;z-index:5}
+.combo{position:absolute;top:96px;left:50%;transform:translateX(-50%);font-family:"Dela Gothic One";font-size:22px;color:#fff;text-shadow:2px 2px 0 #000,0 0 18px rgba(255,212,0,.8);z-index:5;white-space:nowrap}
+.combo.popc{animation:tick .3s ease}
+.battle-log{
+  margin-top:12px;min-height:64px;background:rgba(10,13,34,.9);border:2px solid var(--line);border-radius:16px;
+  padding:12px 16px;font-weight:900;font-size:17px;line-height:1.55;display:flex;align-items:center;
+}
+.battle-log .hl{color:var(--yellow)} .battle-log .rd{color:#ff7a92} .battle-log .cy{color:var(--cyan)}
+.battle-controls{display:flex;gap:10px;margin-top:12px}
+.battle-controls .ghost-btn{flex:1;white-space:nowrap;font-size:14px;padding:10px 4px}
+.dmg{
+  position:absolute;z-index:9;font-family:"Dela Gothic One";pointer-events:none;color:#fff;
+  text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;
+  animation:dmgFly 1s ease-out both;white-space:nowrap;
+}
+.dmg.crit{color:var(--yellow)}
+.dmg.hurt{color:#ff7a92}
+.dmg.heal{color:#7dff8a}
+@keyframes dmgFly{0%{opacity:0;transform:translate(-50%,10px) scale(.5) rotate(-6deg)}18%{opacity:1;transform:translate(-50%,-16px) scale(1.25) rotate(2deg)}100%{opacity:0;transform:translate(-50%,-92px) scale(1) rotate(0)}}
+.slash{
+  position:absolute;z-index:8;width:230px;height:10px;border-radius:999px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#fff 30%,var(--cyan) 60%,transparent);
+  box-shadow:0 0 24px var(--cyan);
+  animation:slashGo .38s ease-out both;
+}
+.slash.red{background:linear-gradient(90deg,transparent,#fff 30%,var(--red) 60%,transparent);box-shadow:0 0 24px var(--red)}
+@keyframes slashGo{0%{opacity:0;transform:rotate(-32deg) scaleX(.2)}30%{opacity:1}100%{opacity:0;transform:rotate(-32deg) scaleX(1.25) translateX(30px)}}
+.cutin{
+  position:absolute;left:-6%;right:-6%;top:38%;z-index:12;transform:rotate(-4deg) translateX(-110%);
+  background:linear-gradient(90deg,#000,var(--red) 18%,#ff7a3d 55%,var(--yellow) 85%,#000);
+  border-top:4px solid #000;border-bottom:4px solid #000;padding:12px 8px;text-align:center;
+  font-family:"Dela Gothic One";font-size:clamp(24px,7.5vw,38px);color:#fff;
+  text-shadow:3px 3px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cutin.on{animation:cutinGo 1.15s cubic-bezier(.2,.9,.25,1) both}
+@keyframes cutinGo{0%{transform:rotate(-4deg) translateX(-110%)}22%{transform:rotate(-4deg) translateX(0)}78%{transform:rotate(-4deg) translateX(0)}100%{transform:rotate(-4deg) translateX(110%)}}
+.fx-layer{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.fx{position:absolute;pointer-events:none}
+.fx-soldier{font-size:52px;color:#dfe6ff;text-shadow:2px 2px 0 #000,0 0 16px var(--cyan);animation:soldierCharge .95s ease both}
+@keyframes soldierCharge{0%{opacity:0;transform:translate(-70px,26px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(150px,-8px) scale(1.1)}}
+.fx-cavalry{font-size:64px;color:#ffe9b0;text-shadow:2px 2px 0 #000,0 0 18px var(--yellow);animation:soldierCharge 1s ease both}
+.fx-shell{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#fff,#ffb03d 55%,#ff3355);box-shadow:0 0 22px #ff8a3d;animation:shellFall .8s ease-in both}
+@keyframes shellFall{0%{opacity:0;transform:translate(60px,-190px) scale(.6)}25%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(0,0) scale(2.6)}}
+.fx-flame{width:34px;height:52px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 78%,#fff6c9,#ffb03d 45%,#ff3355 78%,transparent);filter:drop-shadow(0 0 16px #ff7a3d);animation:flameUp .95s ease both}
+@keyframes flameUp{0%{opacity:0;transform:translateY(70px) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.5) rotate(10deg)}}
+.fx-ring{border:5px solid var(--violet);border-radius:50%;box-shadow:0 0 26px var(--violet),inset 0 0 26px var(--violet);animation:ringGo 1s ease both}
+@keyframes ringGo{0%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1}100%{opacity:0;transform:scale(1.7) rotate(160deg)}}
+.fx-heart{color:#ff7ab8;font-size:38px;text-shadow:2px 2px 0 #000,0 0 18px #ff7ab8;animation:heartUp 1.05s ease both}
+@keyframes heartUp{0%{opacity:0;transform:translateY(50px) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(-110px) scale(1.3) rotate(-12deg)}}
+.fx-bullet{width:52px;height:7px;border-radius:999px;background:linear-gradient(90deg,transparent,#fff,var(--yellow));box-shadow:0 0 16px var(--yellow);animation:bulletGo .5s ease-in both}
+@keyframes bulletGo{0%{opacity:0;transform:translateX(-190px)}25%{opacity:1}100%{opacity:0;transform:translateX(60px)}}
+.fx-wave{border:6px solid var(--cyan);border-bottom:none;border-radius:999px 999px 0 0;box-shadow:0 -6px 24px var(--cyan);animation:waveGo 1s ease both}
+@keyframes waveGo{0%{opacity:0;transform:translateY(90px) scale(.5)}40%{opacity:1}100%{opacity:0;transform:translateY(-30px) scale(1.35)}}
+.fx-bolt{width:16px;height:110px;background:var(--yellow);clip-path:polygon(58% 0,100% 0,62% 42%,96% 42%,22% 100%,40% 56%,4% 56%);filter:drop-shadow(0 0 14px var(--yellow));animation:boltGo .7s ease both}
+@keyframes boltGo{0%{opacity:0;transform:translateY(-120px) scaleY(.4)}30%{opacity:1}100%{opacity:0;transform:translateY(0) scaleY(1.15)}}
+.fx-gear{border:9px dashed #cfd6ff;border-radius:50%;box-shadow:0 0 22px rgba(207,214,255,.8);animation:gearGo 1.05s ease both}
+@keyframes gearGo{0%{opacity:0;transform:scale(.3) rotate(0)}35%{opacity:1}100%{opacity:0;transform:scale(1.25) rotate(260deg)}}
+.fx-note{color:#b7a6ff;font-size:42px;font-weight:900;text-shadow:2px 2px 0 #000,0 0 18px var(--violet);animation:heartUp 1.05s ease both}
+.fx-petal{width:22px;height:30px;border-radius:80% 4px 80% 4px;background:linear-gradient(135deg,#ffd3e8,#ff7ab8);box-shadow:0 0 14px #ff7ab8;animation:petalGo 1.05s ease both}
+@keyframes petalGo{0%{opacity:0;transform:translate(-120px,-70px) rotate(0)}30%{opacity:1}100%{opacity:0;transform:translate(50px,80px) rotate(320deg)}}
+.fx-ice{width:20px;height:74px;background:linear-gradient(180deg,#fff,#9be8ff 60%,#25a6ff);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 0 14px var(--cyan));animation:boltGo .75s ease both}
+.fx-orb-dark{border-radius:50%;background:radial-gradient(circle,#000 30%,var(--violet) 68%,transparent 74%);box-shadow:0 0 44px var(--violet);animation:ringGo 1.05s ease both}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:11;pointer-events:none}
+.flash.on{animation:flashGo .45s ease both}
+@keyframes flashGo{0%{opacity:.9}100%{opacity:0}}
+.final-banner{
+  position:absolute;left:0;right:0;top:44%;z-index:13;text-align:center;pointer-events:none;
+  font-family:"Dela Gothic One";font-size:clamp(34px,11vw,54px);color:#fff;
+  text-shadow:4px 4px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 0 36px var(--red);
+  opacity:0;
+}
+.final-banner.on{animation:finalBanner 1.5s ease both}
+@keyframes finalBanner{0%{opacity:0;transform:scale(2.4)}22%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(.94)}}
+#enemyFig.charging{animation:charging .18s ease-in-out infinite alternate}
+@keyframes charging{from{transform:translateX(0) rotate(0);filter:brightness(1)}to{transform:translateX(-10px) rotate(-2deg);filter:brightness(1.55) drop-shadow(0 0 18px var(--red))}}
+.battle-controls .ghost-btn:disabled{opacity:.35}
+/* ---------- 応援連打 ---------- */
+.cheer{
+  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:15;
+  width:min(88%,350px);background:rgba(7,9,20,.88);border:3px solid #000;border-radius:20px;
+  padding:10px 14px 12px;text-align:center;box-shadow:0 0 34px rgba(255,212,0,.55);
+}
+.cheer[hidden]{display:none}
+.cheer-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;color:#fff;text-shadow:2px 2px 0 #000}
+.cheer-head .cnt{font-family:"Dela Gothic One";font-size:22px;color:var(--yellow)}
+.cheer-head .tm{font-family:"Dela Gothic One";font-size:18px}
+.cheer-head .tm.danger{color:#ff7a92}
+.cheer-bar{height:12px;border:2px solid #000;border-radius:999px;background:rgba(0,0,0,.6);overflow:hidden;margin:6px 0 10px}
+.cheer-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a3d,var(--yellow));transition:width .12s ease}
+.cheer-bar.full i{background:linear-gradient(90deg,#37e05c,#a6ff5e)}
+.cheer-btn{
+  width:100%;padding:15px 0;border:4px solid #000;border-radius:999px;cursor:pointer;
+  font-family:"Dela Gothic One";font-size:32px;color:#2a1800;letter-spacing:.08em;
+  background:linear-gradient(180deg,#ffe97a,var(--yellow) 55%,#ff8a3d);
+  box-shadow:0 6px 0 #000,0 0 28px rgba(255,212,0,.7);
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.cheer-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #000,0 0 28px rgba(255,212,0,.7)}
+.cheer-btn.reached{background:linear-gradient(180deg,#c9ffb0,#37e05c 60%,#1d9e4b);color:#06280f}
+.cheer-btn.pop{animation:cheerPop .18s ease}
+@keyframes cheerPop{0%{transform:scale(1.07) rotate(-1deg)}100%{transform:scale(1)}}
+.cheer-hint{margin:9px 0 0;font-weight:900;font-size:14px;color:#fff;text-shadow:2px 2px 0 #000}
+
+/* ---------- RESULT ---------- */
+.result-stage{margin:10px 0 0;font-family:"Dela Gothic One";line-height:1}
+.result-stage .lb{display:block;font-size:15px;letter-spacing:.4em;color:var(--muted)}
+.result-stage .big{font-size:clamp(72px,22vw,118px);color:var(--yellow);text-shadow:5px 5px 0 #000,0 0 44px rgba(255,212,0,.65)}
+.result-stage .unit{font-size:30px;color:#fff;text-shadow:3px 3px 0 #000}
+.result-title{font-size:clamp(22px,6.5vw,30px);font-weight:900;margin:8px 0 0;color:#fff;text-shadow:2px 2px 0 #000}
+.result-detail{color:#cfd4ff;font-weight:700;line-height:1.75;font-size:15px;margin:12px 2px 0}
+.new-record{display:inline-block;margin-top:12px;background:var(--red);color:#fff;font-weight:900;border:3px solid #000;border-radius:999px;padding:6px 18px;transform:rotate(-3deg);box-shadow:0 0 24px rgba(255,51,85,.7)}
+.result-actions{display:grid;gap:10px;margin-top:18px}
+.mini-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.mini-stats div{background:rgba(7,9,20,.65);border:2px solid var(--line);border-radius:14px;padding:10px 2px}
+.mini-stats .lb{display:block;font-size:12px;font-weight:900;color:var(--muted)}
+.mini-stats .vl{font-family:"Dela Gothic One";font-size:24px}
+.copy-done{text-align:center;color:#7dff8a;font-weight:900;min-height:22px;margin-top:8px;font-size:14px}
+/* ---------- 開発者イースターエッグ（神様風・即死） ---------- */
+#devEgg{
+  position:fixed;inset:0;z-index:999;width:100%;height:100dvh;
+  display:none;background:#fff;color:#1a1a1a;
+  opacity:0;pointer-events:none;cursor:pointer;
+  transition-property:opacity;transition-duration:2.2s;transition-timing-function:ease-in-out;
+  font-family:"Zen Old Mincho","Hiragino Mincho ProN",serif;
+  text-align:center;
+}
+#devEgg.on{display:block;pointer-events:auto}
+#devEgg.white{opacity:1}
+.dev-lines,.dev-bye,.dev-death{
+  position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  padding:0 24px;
+}
+.dev-line,.dev-bye{
+  margin:0;font-weight:700;
+  font-size:clamp(25px,7.2vw,42px);line-height:2.15;letter-spacing:.16em;text-indent:.16em;
+  opacity:0;filter:blur(7px);transform:translateY(12px);
+  transition:opacity 1.4s ease,filter 1.4s ease,transform 1.4s ease;
+}
+.dev-bye{line-height:1.6;letter-spacing:.3em;text-indent:.3em}
+.dev-line.show,.dev-bye.show{opacity:1;filter:blur(0);transform:translateY(0)}
+.dev-line.gone,.dev-bye.gone{
+  opacity:0;filter:blur(7px);transform:translateY(-10px);
+  transition-duration:1.1s;
+}
+#devLine2.gone{transition-delay:.15s}
+#devLine3.gone{transition-delay:.3s}
+.dev-bye{transform:translateY(calc(-50% + 12px))}
+.dev-bye.show{transform:translateY(-50%)}
+.dev-bye.gone{transform:translateY(calc(-50% - 10px))}
+.dev-death{
+  opacity:0;filter:blur(7px);transform:translateY(calc(-50% + 12px));
+  transition:opacity 1.4s ease,filter 1.4s ease,transform 1.4s ease;
+}
+.dev-death.show{opacity:1;filter:blur(0);transform:translateY(-50%)}
+.dev-death-word{
+  margin:0;font-weight:900;
+  font-size:clamp(46px,13vw,74px);line-height:1.3;letter-spacing:.4em;text-indent:.4em;
+}
+.dev-death-time{
+  margin:14px 0 0;font-weight:700;color:#555;
+  font-size:clamp(15px,4.4vw,20px);letter-spacing:.22em;text-indent:.22em;
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <p class="kicker">NAME BATTLE</p>
+    <h1 class="title display">名前<span class="y">バトル</span></h1>
+    <p class="lead">やることは、<b>名前を書くだけ</b>。<br>AIが名前のイメージで強さを決めて、<br><span class="c">何ステージ進めるか</span>自動で戦う。</p>
+    <div class="card">
+      <label class="name-label" for="nameInput">挑戦者の名前</label>
+      <input id="nameInput" type="text" maxlength="24" placeholder="例：山田 氏英" autocomplete="off" enterkeyhint="go">
+      <button id="startBtn" class="big-btn" type="button">運命を解析する</button>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><p>名前を書く</p></div>
+      <div class="step"><div class="n">2</div><p>強さと二つ名が決まる</p></div>
+      <div class="step"><div class="n">3</div><p>薙ぎ払う＋接戦は応援連打</p></div>
+    </div>
+    <p class="best-line" id="bestLine"></p>
+    <div class="ranking" id="rankingBox" hidden>
+      <h2>今回の挑戦者ランキング</h2>
+      <div id="rankingList"></div>
+    </div>
+    <p class="foot-note">結果カードはスクショして見せ合おう。<br>友達の名前、推しの名前、自分の名前。誰が一番進む？</p>
+  </section>
+
+  <!-- ANALYSIS -->
+  <section id="screen-analyze" class="screen">
+    <div class="analyze-box">
+      <h2 class="analyze-title display">名前を<span class="c">解析中</span>…</h2>
+      <div class="char-stage">
+        <div class="char-row" id="charRow"></div>
+        <div class="orb" id="orb"></div>
+      </div>
+      <div class="scan-lines" id="scanLines"></div>
+      <div class="scan-bar"><i id="scanBarFill"></i></div>
+    </div>
+  </section>
+
+  <!-- REVEAL -->
+  <section id="screen-reveal" class="screen">
+    <div id="revealCard"></div>
+    <div class="reveal-actions">
+      <button id="goBattleBtn" class="big-btn" type="button">出撃する</button>
+      <button id="backHomeBtn" class="ghost-btn" type="button" style="width:100%;margin-top:10px">名前を変える</button>
+    </div>
+  </section>
+
+  <!-- BATTLE -->
+  <section id="screen-battle" class="screen">
+    <div class="battle-top">
+      <div class="stage-badge">
+        <div class="lb">STAGE</div>
+        <div class="num" id="stageNum">1</div>
+      </div>
+    </div>
+    <div class="zone-name" id="zoneName"></div>
+    <div class="milestones" id="milestones"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="milestone-labels"><span>100</span><span>200</span><span>400</span><span>800</span><span>1600</span><span>3200</span></div>
+    <div class="arena" id="arena">
+      <div class="speed-lines" id="speedLines"></div>
+      <div class="hp-zone left">
+        <div class="hp-name" id="heroHpName"></div>
+        <div class="hp-bar" id="heroHpBar"><i></i></div>
+        <div class="hp-num" id="heroHpNum"></div>
+        <div class="gauge"><i id="gaugeFill"></i></div>
+      </div>
+      <div class="hp-zone right">
+        <div class="hp-name" id="enemyHpName"></div>
+        <div class="hp-bar" id="enemyHpBar"><i></i></div>
+        <div class="hp-num" id="enemyHpNum"></div>
+      </div>
+      <div class="vs-mark">VS</div>
+      <div class="combo" id="combo"></div>
+      <div class="shadow-ellipse" style="left:26px"></div>
+      <div class="shadow-ellipse" style="right:26px"></div>
+      <div class="fighter" id="heroFig"></div>
+      <div class="fighter" id="enemyFig"></div>
+      <div class="fx-layer" id="fxLayer"></div>
+      <div class="flash" id="flash"></div>
+      <div class="cutin" id="cutin"></div>
+      <div class="final-banner" id="finalBanner"></div>
+      <div class="cheer" id="cheerBox" hidden>
+        <div class="cheer-head"><span class="cnt" id="cheerCount">応援 0回</span><span class="tm" id="cheerTime">残り 10.0秒</span></div>
+        <div class="cheer-bar" id="cheerBar"><i id="cheerBarFill"></i></div>
+        <button class="cheer-btn" id="cheerBtn" type="button">応援！</button>
+        <p class="cheer-hint" id="cheerHint">10秒で15回以上連打！届かなければ敗北…！</p>
+      </div>
+    </div>
+    <div class="battle-log" id="battleLog"></div>
+    <div class="battle-controls">
+      <button class="ghost-btn" id="speedBtn" type="button">速度 ×1</button>
+      <button class="ghost-btn" id="skipBtn" type="button">死闘へスキップ</button>
+      <button class="ghost-btn" id="soundBtn" type="button">音 ON</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screen-result" class="screen">
+    <div id="resultCard"></div>
+    <div class="result-actions">
+      <button id="retryBtn" class="big-btn" type="button" style="margin-top:0">別の名前で挑む</button>
+      <button id="copyBtn" class="ghost-btn" type="button">結果をコピーして共有</button>
+    </div>
+    <p class="copy-done" id="copyDone"></p>
+    <div class="ranking" id="resultRankingBox" hidden>
+      <h2>今回の挑戦者ランキング</h2>
+      <div id="resultRankingList"></div>
+    </div>
+  </section>
+
+  <footer class="rights-note">非公式のファンメイドです。<br>各作品・キャラクターの権利は各権利者に帰属します。</footer>
+
+</main>
+
+<div id="devEgg" role="alertdialog" aria-label="開発者を使いたいか。開発者を使えるのは開発者だけだ。じゃあの。死亡">
+  <div class="dev-lines">
+    <p class="dev-line" id="devLine1">開発者を使いたいか</p>
+    <p class="dev-line" id="devLine2">開発者を使えるのは</p>
+    <p class="dev-line" id="devLine3">開発者だけだ</p>
+  </div>
+  <p class="dev-bye" id="devBye">じゃあの</p>
+  <div class="dev-death" id="devDeath">
+    <p class="dev-death-word">死亡</p>
+    <p class="dev-death-time" id="devDeathTime"></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= utilities ================= */
+const $ = id => document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fmtNum(n){n=Math.round(n);if(Math.abs(n)<10000)return n.toLocaleString();const units=[[1e16,"京"],[1e12,"兆"],[1e8,"億"],[1e4,"万"]];for(const pair of units){if(Math.abs(n)>=pair[0]){const v=n/pair[0];return (Math.abs(v)<100?v.toFixed(1).replace(/\.0$/,""):Math.round(v).toLocaleString())+pair[1]}}return n.toLocaleString()}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= kanji table =================
+   char:meaning:type:element:biases:phrase  */
+const KANJI_RAW=[
+"山:山:domain:地:hp8,def8:どっしりと構える山の重み",
+"英:英雄:role:光:atk8,luk6:英雄の輝き",
+"龍:龍:animal:雷:atk11,hp7:天を裂く龍の咆哮",
+"竜:竜:animal:水:atk10,spd6:荒ぶる竜の力",
+"炎:炎:nature:炎:atk11,spd4:燃え盛る炎の勢い",
+"雪:雪:nature:氷:def7,spd6:静かに降り積もる雪の冷気",
+"星:星:celestial:星:luk11,atk5:夜空に瞬く星の導き",
+"剣:剣:weapon:鉄:atk11,spd5:研ぎ澄まされた剣の鋭さ",
+"月:月:celestial:闇:luk8,def6:月明かりの静かな強さ",
+"風:風:nature:風:spd12,atk4:駆け抜ける風の速さ",
+"雷:雷:nature:雷:atk10,spd8:轟く雷の一撃",
+"海:海:domain:水:hp9,atk6:底知れぬ海の深さ",
+"森:森:domain:花:hp8,def7:深い森の生命力",
+"花:花:flower:花:luk8,spd6:咲き誇る花の華やかさ",
+"光:光:nature:光:atk7,luk8:まばゆい光の正しさ",
+"闇:闇:nature:闇:atk10,luk5:深淵を覗く闇の力",
+"王:王:role:光:hp8,atk8,def6:王の威厳",
+"神:神:role:光:atk9,luk9:神に選ばれし加護",
+"鬼:鬼:role:闇:atk12,hp6:鬼の荒々しさ",
+"桜:桜:flower:花:spd9,luk7:舞い散る桜の儚い美しさ",
+"翼:翼:object:風:spd11,luk5:空へ羽ばたく翼の自由",
+"鉄:鉄:object:鉄:def11,atk6:鉄の固さ",
+"銀:銀:color:鉄:def8,spd7:銀の冷たい輝き",
+"金:金:color:光:luk10,def6:金の眩い輝き",
+"玉:玉:object:光:def8,luk8:磨かれた玉の完成度",
+"珠:珠:object:水:luk9,def6:真珠の秘めた輝き",
+"蓮:蓮:flower:水:def8,luk7:泥の中でも咲く蓮の清らかさ",
+"葵:葵:flower:花:hp7,luk7:太陽を向く葵の明るさ",
+"凛:凛:virtue:氷:def8,atk6:凛とした佇まい",
+"颯:颯:virtue:風:spd12,atk5:颯爽と駆ける爽やかさ",
+"翔:翔:virtue:風:spd10,atk6:空高く翔ける跳躍",
+"舞:舞:virtue:花:spd9,luk7:華麗に舞う身のこなし",
+"奏:奏:virtue:音:luk8,spd6:心を震わせる旋律",
+"響:響:virtue:音:atk8,luk6:響き渡る存在感",
+"澪:澪:nature:水:spd8,luk7:水路を進む澪の流れ",
+"雫:雫:nature:水:luk8,def5:一滴の雫の純粋さ",
+"翠:翠:color:花:def7,luk7:翠の深い緑",
+"紅:紅:color:炎:atk9,spd5:紅に燃える情熱",
+"蒼:蒼:color:水:atk7,def7:蒼い深淵の静けさ",
+"玄:玄:color:闇:def9,atk6:玄妙なる黒の深み",
+"白:白:color:光:def7,luk7:白の清らかさ",
+"黒:黒:color:闇:atk9,def6:黒の重圧",
+"赤:赤:color:炎:atk9,hp5:赤の熱さ",
+"青:青:color:水:spd7,def6:青の澄んだ爽やかさ",
+"緑:緑:color:花:hp8,def6:緑の生命力",
+"紫:紫:color:闇:luk9,atk6:紫の高貴さ",
+"桃:桃:flower:花:luk8,hp6:桃の甘い生命力",
+"杏:杏:flower:花:luk7,spd6:杏の可憐さ",
+"梅:梅:flower:氷:def8,luk6:寒さに咲く梅の強さ",
+"竹:竹:nature:花:def9,spd6:しなやかに折れない竹",
+"松:松:nature:花:hp9,def8:常緑の松の不屈さ",
+"鶴:鶴:animal:風:luk10,spd7:千年の鶴の長寿",
+"亀:亀:animal:水:def13,hp9:万年の亀の守り",
+"虎:虎:animal:炎:atk12,spd7:虎の猛々しさ",
+"狼:狼:animal:闇:atk10,spd9:孤高の狼の牙",
+"鷹:鷹:animal:風:spd11,atk8:鷹の鋭い眼光",
+"隼:隼:animal:風:spd13,atk6:隼の急降下",
+"燕:燕:animal:風:spd12,luk6:燕の軽やかな飛行",
+"蝶:蝶:animal:花:spd9,luk8:蝶の舞う美しさ",
+"蛍:蛍:animal:光:luk9,spd7:蛍の儚い光",
+"螢:螢:animal:光:luk9,spd7:螢の儚い光",
+"田:田:domain:地:hp7,def6:実り豊かな田の恵み",
+"中:中:virtue:地:def7,hp5:中心を貫く安定感",
+"佐:佐:virtue:光:def6,luk6:支える者の誠実さ",
+"藤:藤:flower:花:def7,luk7:藤の垂れる優雅さ",
+"鈴:鈴:object:音:luk9,spd6:鈴の澄んだ音色",
+"木:木:nature:花:hp8,def6:大樹の根の力",
+"高:高:virtue:風:atk6,spd6:高みを目指す志",
+"橋:橋:object:地:def8,luk5:橋渡しの信頼",
+"渡:渡:virtue:水:spd7,luk6:渡り切る決断力",
+"辺:辺:domain:地:def6,spd5:辺境を守る覚悟",
+"伊:伊:virtue:光:luk6,def5:古き名の品格",
+"本:本:object:地:def7,hp6:根本を支える力",
+"村:村:domain:地:hp7,luk6:村を守る温かさ",
+"小:小:virtue:風:spd8,luk6:小さくても侮れない身軽さ",
+"林:林:domain:花:hp7,def7:林の静かな守り",
+"加:加:virtue:炎:atk6,hp5:力を加える勢い",
+"吉:吉:virtue:光:luk11:吉兆の巡り合わせ",
+"川:川:domain:水:spd7,hp6:流れ続ける川の粘り",
+"崎:崎:domain:地:def7,atk5:険しい岬の強さ",
+"島:島:domain:水:def8,hp7:島の孤高の守り",
+"岡:岡:domain:地:def7,hp6:丘の穏やかな高さ",
+"原:原:domain:地:hp8,spd5:原野を駆ける自由",
+"後:後:virtue:闇:def7,luk6:後ろを守る背中",
+"近:近:virtue:風:spd7,atk5:間合いを詰める速さ",
+"石:石:object:地:def10,hp7:石の頑固な固さ",
+"井:井:object:水:def6,luk6:井戸の深い知恵",
+"坂:坂:domain:地:hp7,atk5:坂を登り切る脚力",
+"遠:遠:virtue:風:spd8,luk6:遠くを見通す眼",
+"西:西:domain:風:spd6,luk6:西の夕日の哀愁",
+"東:東:domain:光:atk7,luk6:東の朝日の勢い",
+"南:南:domain:炎:atk7,hp6:南の太陽の熱",
+"北:北:domain:氷:def8,atk5:北の寒さに耐える強さ",
+"福:福:virtue:光:luk12:福を呼ぶ運の強さ",
+"太:太:virtue:地:hp8,atk6:太く力強い芯",
+"三:三:virtue:星:luk7,def5:三位一体の調和",
+"浦:浦:domain:水:hp7,def6:浦の穏やかな波",
+"上:上:virtue:風:atk6,spd6:上へ上へと登る向上心",
+"斎:斎:virtue:光:def7,luk7:斎戒の清らかさ",
+"清:清:virtue:水:def7,luk7:清らかな心",
+"池:池:domain:水:def7,luk6:池の静かな水面",
+"阿:阿:virtue:地:hp6,def5:大らかな包容力",
+"部:部:virtue:地:def6,hp5:集団をまとめる力",
+"前:前:virtue:炎:atk7,spd5:前へ出る勇気",
+"宮:宮:domain:光:def8,luk7:宮殿の格式",
+"谷:谷:domain:地:def8,hp6:谷底から這い上がる力",
+"口:口:object:音:atk6,luk5:言葉の力",
+"大:大:virtue:地:hp9,atk7:大きな器",
+"野:野:domain:地:hp7,spd6:野を駆ける野生",
+"今:今:virtue:星:spd7,luk7:今を掴む瞬発力",
+"河:河:domain:水:hp8,atk6:大河の流れ",
+"武:武:virtue:鉄:atk10,def6:武の心得",
+"杉:杉:nature:花:hp8,def8:杉の大木の貫禄",
+"増:増:virtue:地:hp7,atk5:増え続ける勢い",
+"塚:塚:domain:地:def7,luk5:古墳の歴史の重み",
+"千:千:virtue:星:luk9,hp5:千の可能性",
+"葉:葉:nature:花:spd7,luk6:葉のしなやかさ",
+"菅:菅:nature:花:def6,spd5:菅の柔らかい強さ",
+"工:工:virtue:鉄:def7,atk6:職人の技",
+"久:久:virtue:地:hp8,def7:久しく続く粘り",
+"保:保:virtue:光:def9,hp6:守り抜く保全の力",
+"下:下:virtue:地:def6,spd6:下から支える力",
+"新:新:virtue:風:spd8,luk6:新しい風",
+"佐々:佐々:virtue:光:def6,luk6:支える者の誠実さ",
+"々:々:virtue:星:luk6,spd5:繰り返す粘り強さ",
+"氏:氏:virtue:地:def6,luk6:氏族の誇り",
+"郎:郎:virtue:地:hp6,atk5:若者の勢い",
+"子:子:virtue:光:luk7,hp5:子の純粋さ",
+"美:美:virtue:花:luk8,spd6:美しさの輝き",
+"香:香:virtue:花:luk7,spd6:香り立つ存在感",
+"奈:奈:virtue:花:luk6,def5:奈の柔らかさ",
+"恵:恵:virtue:光:luk9,hp6:恵みの温かさ",
+"理:理:virtue:星:def7,luk7:理を貫く知性",
+"真:真:virtue:光:atk7,luk7:真実を貫く心",
+"由:由:virtue:風:spd6,luk6:自由な発想",
+"紀:紀:virtue:星:def6,luk7:歴史に刻まれる名",
+"愛:愛:virtue:花:hp8,luk8:愛の力",
+"優:優:virtue:光:def7,luk7:優しさの強さ",
+"結:結:virtue:花:def7,luk8:結びつける絆",
+"衣:衣:object:花:def6,luk6:衣の華やかさ",
+"彩:彩:virtue:花:luk8,spd6:彩り豊かな才能",
+"咲:咲:virtue:花:luk8,spd6:咲き誇る笑顔",
+"陽:陽:celestial:光:atk8,hp6:太陽の明るさ",
+"向:向:virtue:風:spd7,atk5:前を向く姿勢",
+"樹:樹:nature:花:hp9,def7:大樹の生命力",
+"悠:悠:virtue:水:def7,luk7:悠然とした余裕",
+"湊:湊:domain:水:luk8,spd6:港に集まる運",
+"空:空:domain:風:spd9,luk7:空の広さ",
+"陸:陸:domain:地:hp8,def7:陸の安定感",
+"健:健:virtue:地:hp9,def6:健やかな体",
+"平:平:virtue:地:def8,luk6:平穏を守る心",
+"和:和:virtue:光:def8,luk7:和の調和",
+"也:也:virtue:地:def5,luk5:断定の強さ",
+"哲:哲:virtue:星:def7,luk8:哲学の深い思索",
+"直:直:virtue:鉄:atk7,def6:真っ直ぐな芯",
+"樹:樹:nature:花:hp9,def7:大樹の生命力",
+"浩:浩:virtue:水:hp8,atk6:浩然の気",
+"雄:雄:virtue:炎:atk9,hp6:雄々しさ",
+"拓:拓:virtue:地:atk7,hp7:切り拓く力",
+"涼:涼:virtue:氷:spd7,def6:涼やかな冷静さ",
+"介:介:virtue:光:def6,luk6:介添えの信頼",
+"姫:姫:role:花:luk9,def6:姫の気品",
+"騎:騎:role:鉄:atk8,spd7:騎士の誇り",
+"士:士:role:鉄:atk8,def7:武士の覚悟",
+"侍:侍:role:鉄:atk10,spd7:侍の刀の冴え",
+"忍:忍:role:闇:spd11,atk7:忍びの影",
+"将:将:role:鉄:atk9,def8:将軍の統率力",
+"軍:軍:object:鉄:atk8,def7:軍勢の圧力",
+"帝:帝:role:光:hp9,atk8:帝の威光",
+"皇:皇:role:光:hp8,luk9:皇の気品",
+"聖:聖:role:光:def8,luk9:聖なる加護",
+"魔:魔:role:闇:atk11,luk6:魔の力",
+"巫:巫:role:星:luk10,def6:巫女の霊力",
+"僧:僧:role:光:def9,hp7:僧の修行の深さ",
+"刀:刀:weapon:鉄:atk11,spd6:刀の切れ味",
+"槍:槍:weapon:鉄:atk10,spd7:槍の貫通力",
+"弓:弓:weapon:風:atk9,spd8:弓の狙撃",
+"盾:盾:weapon:鉄:def12,hp6:盾の守り",
+"鎧:鎧:object:鉄:def11,hp7:鎧の重厚さ",
+"兜:兜:object:鉄:def9,atk5:兜の威圧感",
+"城:城:domain:地:def11,hp8:城の堅牢さ",
+"砦:砦:domain:地:def10,hp7:砦の守り",
+"塔:塔:domain:星:def8,luk7:塔の高さ",
+"橋:橋:object:地:def8,luk5:橋渡しの信頼",
+"泉:泉:domain:水:hp8,luk7:泉の清らかな水",
+"滝:滝:domain:水:atk9,hp7:滝の勢い",
+"湖:湖:domain:水:def8,luk7:湖の静けさ",
+"渚:渚:domain:水:spd7,luk7:渚の波音",
+"汐:汐:nature:水:spd7,hp6:汐の満ち引き",
+"凪:凪:nature:風:def8,luk7:凪の静寂",
+"嵐:嵐:nature:雷:atk11,spd8:嵐の猛威",
+"雲:雲:nature:風:spd8,def6:雲の自由さ",
+"虹:虹:nature:光:luk11,spd6:虹の希望",
+"暁:暁:celestial:光:atk8,luk7:暁の始まり",
+"夕:夕:celestial:炎:atk6,luk7:夕日の哀愁",
+"朝:朝:celestial:光:spd7,luk7:朝の清々しさ",
+"夜:夜:celestial:闇:atk8,luk6:夜の静かな牙",
+"宙:宙:celestial:星:luk9,spd7:宇宙の広がり",
+"銀河:銀河:celestial:星:luk10,atk6:銀河の輝き",
+"隼人:隼人:animal:風:spd12,atk7:隼の急降下",
+"獅:獅:animal:炎:atk11,hp8:獅子の咆哮",
+"豹:豹:animal:風:spd12,atk9:豹の俊足",
+"熊:熊:animal:地:hp12,atk10:熊の怪力",
+"鯨:鯨:animal:水:hp12,def8:鯨の巨体",
+"鮫:鮫:animal:水:atk11,spd8:鮫の牙",
+"蛇:蛇:animal:闇:atk9,spd9:蛇のしなやかな牙",
+"狐:狐:animal:炎:spd10,luk9:狐の知恵",
+"兎:兎:animal:花:spd11,luk7:兎の跳躍",
+"馬:馬:animal:地:spd10,hp8:馬の疾走",
+"鹿:鹿:animal:花:spd9,def6:鹿の優雅さ",
+"孔雀:孔雀:animal:花:luk10,spd7:孔雀の華やかさ",
+"鳳:鳳:animal:炎:atk10,luk10:鳳凰の再生",
+"凰:凰:animal:炎:atk10,luk10:鳳凰の再生",
+"麒麟:麒麟:animal:光:luk11,def8:麒麟の祥瑞",
+"亀甲:亀甲:animal:水:def12,hp8:亀の守り",
+"蘭:蘭:flower:花:luk8,def6:蘭の気品",
+"菊:菊:flower:光:def8,luk8:菊の格式",
+"百合:百合:flower:光:def7,luk8:百合の清らかさ",
+"薔薇:薔薇:flower:炎:atk8,luk8:薔薇の棘",
+"椿:椿:flower:炎:def7,luk7:椿の凛とした咲き方",
+"藤原:藤原:flower:花:def7,luk7:藤の優雅さ",
+"菖蒲:菖蒲:flower:水:atk7,def6:菖蒲の勝負運",
+"桔梗:桔梗:flower:星:luk8,def6:桔梗の誠実さ",
+"撫子:撫子:flower:花:luk7,spd6:撫子の可憐な強さ",
+"勇:勇:virtue:炎:atk9,hp7:勇気の炎",
+"義:義:virtue:光:def8,atk7:義理堅さ",
+"忠:忠:virtue:地:def9,hp7:忠誠の心",
+"信:信:virtue:光:def8,luk7:信頼の絆",
+"誠:誠:virtue:光:def8,luk7:誠実さ",
+"仁:仁:virtue:光:hp8,def7:仁愛の心",
+"礼:礼:virtue:光:def7,luk7:礼儀の品格",
+"智:智:virtue:星:luk9,def6:知恵の冴え",
+"賢:賢:virtue:星:luk9,def7:賢さ",
+"剛:剛:virtue:鉄:atk10,def9:剛健さ",
+"柔:柔:virtue:水:def8,spd7:柔軟さ",
+"烈:烈:virtue:炎:atk11,spd6:烈しい闘志",
+"猛:猛:virtue:炎:atk11,hp6:猛々しさ",
+"疾:疾:virtue:風:spd12,atk6:疾風の速さ",
+"迅:迅:virtue:雷:spd12,atk7:迅雷の速さ",
+"鋭:鋭:virtue:鉄:atk10,spd8:鋭さ",
+"堅:堅:virtue:地:def11,hp7:堅固さ",
+"永:永:virtue:星:hp9,def8:永遠の粘り",
+"久遠:久遠:virtue:星:hp9,luk8:久遠の時",
+"瞬:瞬:virtue:雷:spd11,atk8:瞬間の爆発力",
+"閃:閃:virtue:雷:spd11,atk8:閃光の一閃",
+"煌:煌:virtue:光:luk10,atk7:煌めく輝き",
+"耀:耀:virtue:光:luk10,atk7:耀く存在感",
+"輝:輝:virtue:光:luk9,atk7:輝き",
+"望:望:virtue:星:luk9,spd6:望みの強さ",
+"夢:夢:virtue:星:luk10,spd6:夢を追う力",
+"希:希:virtue:光:luk9,spd6:希望の光",
+"祈:祈:virtue:光:def8,luk9:祈りの力",
+"絆:絆:virtue:花:def8,luk8:絆の強さ",
+"心:心:virtue:炎:hp8,atk6:心の強さ",
+"魂:魂:virtue:闇:atk9,luk7:魂の燃焼",
+"命:命:virtue:光:hp10,luk7:命の輝き",
+"力:力:virtue:地:atk10,hp7:力強さ",
+"勝:勝:virtue:炎:atk9,luk8:勝負強さ",
+"覇:覇:virtue:闇:atk11,def7:覇気",
+"征:征:virtue:鉄:atk10,spd6:征服の意志",
+"統:統:virtue:地:def9,atk6:統率力",
+"守:守:virtue:地:def11,hp7:守り抜く意志",
+"護:護:virtue:光:def11,hp7:護る力",
+"攻:攻:virtue:炎:atk10,spd6:攻めの姿勢",
+"破:破:virtue:鉄:atk11,spd5:破壊力",
+"砕:砕:virtue:地:atk10,def6:砕く力",
+"斬:斬:virtue:鉄:atk11,spd7:斬撃の冴え",
+"撃:撃:virtue:雷:atk10,spd7:一撃の重さ",
+"翔太:翔太:virtue:風:spd10,atk6:空高く翔ける跳躍",
+"大翔:大翔:virtue:風:spd10,hp7:大きく翔ける力",
+"蓮司:蓮司:flower:水:def8,luk7:蓮の清らかさ",
+"颯太:颯太:virtue:風:spd12,atk5:颯爽と駆ける爽やかさ"
+];
+const KANJI={};
+for(const row of KANJI_RAW){
+  const p=row.split(":");
+  if(p.length<6) continue;
+  const bias={};
+  for(const b of p[4].split(",")){const m=b.match(/^([a-z]+)(\d+)$/);if(m)bias[m[1]]=+m[2]}
+  // multi-char entries stored too, single char lookup uses first char entries;
+  // keep longest entries in a separate list for matching
+  KANJI[p[0]]={char:p[0],word:p[1],type:p[2],element:p[3],bias,phrase:p[5]};
+}
+const KANJI_KEYS=Object.keys(KANJI).sort((a,b)=>b.length-a.length);
+
+/* ================= historical figures =================
+   aliases | display | epithet | ability | abilityDesc | effect | element | biases */
+const HISTORY_RAW=[
+"エドワード,edward|エドワード王|兵を率いるエドワード王|王の徴兵|号令ひとつで兵士が湧き出て、一斉に突撃する|soldiers|光|hp8,def8,atk6",
+"アーサー,arthur|アーサー王|聖剣を抜いたアーサー王|約束された聖剣|聖剣の一閃が光の奔流となって敵を薙ぎ払う|holy|光|atk11,luk8",
+"ナポレオン,napoleon|ナポレオン|砲撃の皇帝ナポレオン|皇帝の大砲撃|無数の砲弾が雨のように降り注ぐ|barrage|炎|atk11,def6",
+"ジャンヌ,jeanne,joan|ジャンヌ・ダルク|聖なる炎のジャンヌ|聖女の炎|聖なる炎が敵を包み込み、味方の心を燃やす|flame|炎|atk9,luk10,hp6",
+"レオナルド,leonardo,ダヴィンチ,ダ・ヴィンチ|レオナルド・ダ・ヴィンチ|万能の発明家レオナルド|未完成の発明品|歯車仕掛けの兵器が暴走気味に火を噴く|gear|鉄|luk10,def7",
+"アインシュタイン,einstein|アインシュタイン|時空を曲げるアインシュタイン|相対性理論|時空が歪み、敵の動きと攻撃がねじ曲がる|warp|星|luk11,spd7",
+"クレオパトラ,cleopatra|クレオパトラ|魅了の女王クレオパトラ|女王の魅了|敵が魅了され、戦う意欲を失っていく|charm|花|luk11,spd6",
+"アレクサンダー,alexander|アレクサンダー大王|征服王アレクサンダー|征服の進軍|征服の旗が進み、軍勢の圧力が敵を押し潰す|soldiers|地|atk10,hp8,spd6",
+"チンギス,genghis,テムジン|チンギス・ハン|草原を駆けるチンギス・ハン|騎馬の大進撃|騎馬隊が地響きとともに突撃する|cavalry|風|spd10,atk9,hp7",
+"織田信長,信長,nobunaga|織田信長|第六天魔王・織田信長|鉄砲三段撃ち|鉄砲隊の斉射が止むことなく敵を穿つ|bullets|炎|atk11,spd7",
+"宮本武蔵,武蔵,musashi|宮本武蔵|二天一流・宮本武蔵|二刀流・円明の太刀|二本の刀が交差し、斬撃の嵐を巻き起こす|dual|鉄|atk12,spd8",
+"坂本龍馬,龍馬,ryoma|坂本龍馬|維新の風・坂本龍馬|維新の波|新しい時代の波が、古い敵を押し流す|wave|水|spd9,luk10",
+"徳川家康,家康,ieyasu|徳川家康|天下泰平の徳川家康|鳴くまで待とう|じっと耐えて、決定的な一瞬に全てを奪う|gravity|地|def12,hp9",
+"豊臣秀吉,秀吉,hideyoshi|豊臣秀吉|天下人・豊臣秀吉|一夜城|一夜にして城が建ち、圧倒的な物量で押し切る|gear|地|hp9,luk9,def7",
+"武田信玄,信玄,shingen|武田信玄|風林火山の武田信玄|風林火山|疾きこと風の如く、侵掠すること火の如し|flame|炎|atk10,def9",
+"上杉謙信,謙信,kenshin|上杉謙信|軍神・上杉謙信|毘沙門天の加護|軍神の加護を受けた一騎駆けが敵陣を裂く|dual|氷|atk11,spd8",
+"伊達政宗,政宗,masamune|伊達政宗|独眼竜・伊達政宗|独眼竜の咆哮|隻眼の竜が咆哮し、敵を震え上がらせる|wave|雷|atk10,luk8",
+"真田幸村,幸村,yukimura|真田幸村|日本一の兵・真田幸村|真田の赤備え|赤備えの騎馬が決死の突撃を仕掛ける|cavalry|炎|atk11,hp7",
+"沖田総司,沖田,okita|沖田総司|天才剣士・沖田総司|無明剣・三段突き|目にも止まらぬ三段突きが一瞬で放たれる|dual|風|spd13,atk9",
+"土方歳三,土方,hijikata|土方歳三|鬼の副長・土方歳三|誠の旗|誠の旗の下、最後まで折れない闘志で斬り込む|dual|闇|atk10,def8,hp7",
+"西郷隆盛,西郷,saigo|西郷隆盛|維新の巨人・西郷隆盛|敬天愛人|大きな器と怪力で、正面から押し切る|gravity|地|hp11,atk9",
+"紫式部,式部|紫式部|源氏物語の紫式部|物語の世界|物語の世界に敵を引き込み、運命を書き換える|warp|星|luk11,def6",
+"清少納言,少納言|清少納言|枕草子の清少納言|をかしの一筆|鋭い観察眼で敵の弱点を見抜く|notes|花|luk10,spd7",
+"葛飾北斎,北斎,hokusai|葛飾北斎|画狂老人・葛飾北斎|富嶽の大波|描かれた大波が実体化して敵を飲み込む|wave|水|atk10,luk9",
+"カエサル,caesar,シーザー|ユリウス・カエサル|賽は投げられたカエサル|ルビコン川を渡れ|後戻りできない決断が、軍団を前へ押し出す|soldiers|地|atk9,def9,hp7",
+"ハンニバル,hannibal|ハンニバル|アルプス越えのハンニバル|戦象の進撃|山を越えた戦象の群れが敵陣を蹂躙する|cavalry|地|hp10,atk9",
+"エリザベス,elizabeth|エリザベス女王|黄金時代のエリザベス女王|女王の艦隊|無敵艦隊の砲撃が海から降り注ぐ|barrage|水|def9,luk9",
+"ヴィクトリア,victoria|ヴィクトリア女王|大英帝国のヴィクトリア女王|帝国の威光|帝国の威光が敵を圧倒し、ひれ伏させる|holy|光|def10,luk8",
+"ニュートン,newton|アイザック・ニュートン|万有引力のニュートン|万有引力|重力が敵を引き寄せ、地面に叩きつける|gravity|星|def9,luk10",
+"テスラ,tesla|ニコラ・テスラ|電気の魔術師テスラ|交流電撃|高圧電流が雷となって敵を貫く|lightning|雷|atk11,spd7",
+"エジソン,edison|トーマス・エジソン|発明王エジソン|千の発明|次々と繰り出される発明品が敵を翻弄する|gear|光|luk10,def6",
+"モーツァルト,mozart|モーツァルト|神童モーツァルト|魔笛の旋律|美しい旋律が敵の心を乱し、動きを止める|notes|音|luk10,spd8",
+"ベートーヴェン,beethoven|ベートーヴェン|楽聖ベートーヴェン|運命の交響曲|運命の扉を叩く音が、衝撃波となって響く|notes|音|atk10,hp7",
+"シェイクスピア,shakespeare|シェイクスピア|劇作家シェイクスピア|悲劇の幕開け|敵は悲劇の主人公となり、破滅へ向かう|warp|闇|luk10,atk7",
+"コロンブス,columbus|コロンブス|新大陸のコロンブス|未知への航海|未知の海を切り開く船団が突撃する|wave|水|spd9,luk9",
+"マゼラン,magellan|マゼラン|世界一周のマゼラン|世界一周の航路|地球を巡る航路の果てに、敵を追い詰める|wave|水|hp9,spd8",
+"ガリレオ,galileo|ガリレオ・ガリレイ|地動説のガリレオ|それでも地球は回る|地球の自転そのものが敵を振り回す|gravity|星|luk10,def7",
+"ダーウィン,darwin|チャールズ・ダーウィン|進化論のダーウィン|自然淘汰|環境に適応し続ける進化が、敵を置き去りにする|petals|花|hp9,luk9",
+"キュリー,curie|マリー・キュリー|放射能のキュリー夫人|ラジウムの光|神秘の光が敵を蝕んでいく|holy|光|luk10,atk8",
+"ナイチンゲール,nightingale|ナイチンゲール|白衣の天使ナイチンゲール|天使の看護|傷を癒しながら戦い続ける不屈の心|holy|光|hp11,def8",
+"リンカーン,lincoln|エイブラハム・リンカーン|解放者リンカーン|人民の、人民による政治|自由を求める人々の声が力になる|soldiers|光|hp9,def8,luk8",
+"ワシントン,washington|ジョージ・ワシントン|建国の父ワシントン|独立戦争の号令|独立を誓う軍勢が一斉に立ち上がる|soldiers|地|def9,hp8,atk7",
+"チャーチル,churchill|ウィンストン・チャーチル|不屈のチャーチル|決して屈しない|どんな劣勢でも折れない演説が味方を奮い立たせる|barrage|鉄|def11,hp8",
+"ガンジー,gandhi|マハトマ・ガンジー|非暴力のガンジー|塩の行進|暴力によらない圧倒的な意志が敵を止める|holy|光|def12,luk9",
+"楊貴妃|楊貴妃|絶世の美女・楊貴妃|傾国の美貌|その美しさに敵は戦意を失う|charm|花|luk11,spd6",
+"呂布|呂布|人中の呂布|方天画戟|馬中の赤兎、人中の呂布。圧倒的な武力で薙ぎ払う|dual|炎|atk13,hp8",
+"関羽|関羽|武聖・関羽|青龍偃月刀|青龍の偃月刀が一閃し、敵を両断する|dual|花|atk12,def8",
+"諸葛亮,孔明|諸葛孔明|臥龍・諸葛孔明|八陣図|八陣図の罠に敵を閉じ込め、翻弄する|warp|星|luk11,def8",
+"卑弥呼|卑弥呼|邪馬台国の卑弥呼|鬼道の祈り|鬼道の祈りが天候と運命を操る|lightning|星|luk12,def6",
+"聖徳太子|聖徳太子|十七条の聖徳太子|十人の声を聞く|十人の声を同時に聞き分け、全てに対応する|notes|光|def9,luk9",
+"源頼朝,頼朝|源頼朝|鎌倉幕府の源頼朝|武士の世|武士の世を開く号令が軍勢を呼ぶ|soldiers|鉄|def10,atk8",
+"平清盛,清盛|平清盛|驕れる平清盛|日も沈む勢い|沈む太陽すら呼び戻すと恐れられた権勢|flame|炎|atk10,luk8",
+"足利尊氏,尊氏|足利尊氏|室町幕府の足利尊氏|征夷大将軍|将軍の威光で敵を圧倒する|soldiers|鉄|def9,atk8",
+"伊能忠敬,忠敬|伊能忠敬|日本地図の伊能忠敬|歩いて測る|一歩一歩の積み重ねが、正確無比な一撃になる|gear|地|hp9,def8,luk8",
+"福沢諭吉,諭吉|福沢諭吉|学問のすすめの福沢諭吉|天は人の上に人を造らず|学問の力で敵の弱点を論破する|notes|光|luk10,def7",
+"野口英世,英世|野口英世|細菌学者の野口英世|不屈の研究|逆境を乗り越える研究心が力になる|gear|光|hp9,luk9",
+"夏目漱石,漱石|夏目漱石|吾輩は猫であるの夏目漱石|草枕の一節|言葉の力で敵の心を揺さぶる|notes|花|luk10,spd6",
+"太宰治|太宰治|人間失格の太宰治|斜陽の美学|滅びの美学が敵を魅了し、引き込む|charm|闇|luk10,atk7",
+"芥川龍之介,芥川|芥川龍之介|羅生門の芥川龍之介|蜘蛛の糸|細い糸一本に運命がぶら下がる|warp|闇|luk11,spd7",
+"宮沢賢治,賢治|宮沢賢治|銀河鉄道の宮沢賢治|銀河鉄道の夜|銀河鉄道が星空を駆け抜け、敵を連れ去る|warp|星|luk11,spd7",
+"エリック,eric|エリック|赤毛のエリック|ヴァイキングの略奪|北の海賊船が嵐とともに襲いかかる|wave|水|atk10,hp8",
+"アキレス,achilles|アキレス|英雄アキレス|アキレスの怒り|不死身の英雄の怒りが爆発する|dual|炎|atk12,spd9",
+"ヘラクレス,hercules|ヘラクレス|怪力のヘラクレス|十二の試練|神話の怪力で敵を投げ飛ばす|gravity|地|hp12,atk11",
+"オデュッセウス,odysseus|オデュッセウス|知将オデュッセウス|トロイの木馬|木馬の中から兵士が溢れ出す|soldiers|水|luk11,atk8",
+"スパルタクス,spartacus|スパルタクス|剣闘士スパルタクス|反乱の剣|奴隷たちの反乱が巨大なうねりになる|soldiers|鉄|atk11,hp8",
+"アッティラ,attila|アッティラ|神の鞭アッティラ|神の鞭|神の鞭と恐れられた騎馬の大軍が蹂躙する|cavalry|闇|atk12,spd8",
+"サラディン,saladin|サラディン|英雄サラディン|聖地の守護者|聖地を守る騎士団が突撃する|cavalry|光|atk10,def9",
+"リチャード,richard|リチャード獅子心王|獅子心王リチャード|獅子の心臓|獅子の心臓を持つ王の突撃|dual|炎|atk11,hp9",
+"ロビン,robin|ロビン・フッド|義賊ロビン・フッド|百発百中の矢|森から放たれる矢が雨のように降る|bullets|花|spd11,atk9,luk8",
+"ジャック・ザ・リッパー,切り裂きジャック,jack the ripper|ジャック・ザ・リッパー|霧のロンドンの切り裂きジャック|霧の中の刃|ロンドンの霧に紛れ、姿なき刃が闇から襲いかかる|dual|闇|atk11,spd9,luk6",
+"モーセ,moses|モーセ|出エジプトのモーセ|海を割る奇跡|海が割れ、巨大な水壁が敵を飲み込む|wave|水|luk12,atk9",
+"ソロモン,solomon|ソロモン王|賢王ソロモン|ソロモンの知恵|悪魔すら従える知恵と魔術|warp|星|luk12,def8",
+"ダビデ,david|ダビデ王|巨人殺しのダビデ|投石の一撃|小さな石が巨人の急所を貫く|barrage|地|luk12,atk8",
+"アレクサンドロス|アレクサンドロス|征服王アレクサンドロス|ゴルディオスの結び目|結び目を断ち切る一太刀|dual|地|atk11,spd8",
+"劉備,玄徳|劉備|蜀漢の皇帝・劉備|仁徳の旗|仁徳を慕う人々が集い、大軍となって押し寄せる|soldiers|光|hp9,def8,luk9",
+"張飛,翼徳|張飛|万人敵・張飛|長坂橋の大喝|長坂橋で一人立ち塞がり、大喝で大軍を止める|gravity|炎|atk12,hp9",
+"趙雲,子龍|趙雲|常勝将軍・趙雲|長坂坡の単騎駆け|大軍の中を単騎で駆け抜け、主君の子を救い出す|cavalry|光|atk11,spd10,def8",
+"馬超,孟起|馬超|錦馬超|西涼の騎馬|西涼の騎馬隊が疾風の如く突撃する|cavalry|風|atk11,spd9",
+"黄忠,漢升|黄忠|老将・黄忠|定軍山の弓|老いてなお衰えぬ弓が、敵将を射抜く|bullets|地|atk11,def7",
+"魏延,文長|魏延|子午谷の魏延|子午谷の奇襲|険しい谷を越える奇襲で、敵の背後を突く|dual|闇|atk10,spd8",
+"龐統,士元,鳳雛|龐統|鳳雛・龐統|連環の計|敵の船を鎖で繋ぎ、火計で焼き尽くす|flame|炎|luk10,atk8",
+"姜維,伯約|姜維|蜀漢最後の将・姜維|九伐中原|何度敗れても北伐を諦めない執念|dual|鉄|atk10,hp9,def7",
+"曹操,孟徳|曹操|魏の武帝・曹操|挟天子令諸侯|天子を擁し、諸侯に号令する圧倒的な権勢|soldiers|闇|atk10,def9,luk8",
+"孫権,仲謀|孫権|呉の大帝・孫権|江東の守り|長江の天険を背に、大軍を退ける|wave|水|def10,hp8,luk8",
+"司馬懿,仲達|司馬懿|冢虎・司馬懿|死せる孔明を走らせる|死してなお恐れられた孔明に、生きて勝つ忍耐|warp|闇|def11,luk10",
+"夏侯惇,元譲|夏侯惇|隻眼の夏侯惇|目玉を喰らう|射抜かれた目玉を喰らい、敵を震え上がらせる|dual|炎|atk11,hp9",
+"夏侯淵,妙才|夏侯淵|神速の夏侯淵|三日五百里|三日で五百里を駆ける神速の進軍|cavalry|風|spd11,atk9",
+"張遼,文遠|張遼|合肥の張遼|八百騎の突撃|八百騎で十万の大軍に切り込む|cavalry|鉄|atk11,spd9",
+"徐晃,公明|徐晃|周亜夫の風・徐晃|長駆の進軍|規律正しい進軍で、包囲を破る|soldiers|鉄|def10,atk9",
+"典韋|典韋|悪来・典韋|双鉄戟|双鉄戟を振るい、主君を守って死ぬまで戦う|dual|地|atk12,hp10",
+"許褚,仲康|許褚|虎痴・許褚|裸衣の力戦|鎧を脱ぎ捨て、怪力で敵将と渡り合う|gravity|地|atk12,hp10",
+"郭嘉,奉孝|郭嘉|鬼才・郭嘉|十勝十敗|敵味方の勝敗を十の観点で見抜く|warp|星|luk11,atk7",
+"荀彧,文若|荀彧|王佐の才・荀彧|王佐の策|天下の情勢を見通し、王道を説く|notes|光|def9,luk10",
+"周瑜,公瑾|周瑜|美周郎・周瑜|赤壁の火計|赤壁で曹操の大船団を火で焼き尽くす|flame|炎|atk11,luk9",
+"陸遜,伯言|陸遜|夷陵の陸遜|火焼連営|七百里の連営を火で焼き払う|flame|炎|atk10,def9",
+"呂蒙,子明|呂蒙|呉下の阿蒙・呂蒙|白衣渡江|商人に扮して関羽の背後を突く|wave|水|spd10,atk9",
+"甘寧,興覇|甘寧|錦帆賊・甘寧|百騎の夜襲|百騎で曹操の陣に夜襲をかける|cavalry|水|atk11,spd9",
+"太史慈,子義|太史慈|太史慈|一騎打ちの弓|敵陣を単騎で突破し、包囲を破る|bullets|風|atk10,spd9,hp8",
+"孫策,伯符,小覇王|孫策|小覇王・孫策|江東平定|若き覇王が江東を瞬く間に平定する|cavalry|炎|atk11,spd9,luk7",
+"孫堅,文台|孫堅|江東の虎・孫堅|伝国の玉璽|玉璽を手に、虎の如く戦場を駆ける|dual|炎|atk11,hp8",
+"董卓,仲穎|董卓|暴虐の董卓|洛陽炎上|都を焼き払い、暴虐の限りを尽くす|flame|闇|atk10,hp10",
+"袁紹,本初|袁紹|名門の袁紹|四世三公|名門の威光と大軍で圧倒する|soldiers|地|hp10,def8",
+"袁術,公路|袁術|皇帝を僭称した袁術|玉璽の皇帝|玉璽を手に皇帝を名乗り、蜂蜜水を求める|gravity|地|hp9,luk7",
+"劉表,景升|劉表|荊州の劉表|八駿の才|荊州を治め、戦乱を避けて国を守る|gravity|地|def10,hp8",
+"劉璋,季玉|劉璋|益州の劉璋|益州の守り|険しい蜀の地を守り続ける|gravity|地|def9,hp8",
+"孟獲|孟獲|南蛮王・孟獲|七縦七擒|七度捕らえられ七度放たれ、ついに心服する|gravity|花|hp11,atk9",
+"祝融,祝融夫人|祝融夫人|南蛮の祝融夫人|飛刀の術|飛刀を放ち、敵将を捕らえる|bullets|炎|atk10,spd8",
+"曹丕,子桓|曹丕|魏の文帝・曹丕|禅譲|漢から禅譲を受け、魏を建国する|holy|闇|def9,luk9",
+"曹植,子建|曹植|七歩の詩・曹植|七歩詩|七歩歩く間に詩を作り、命を救う|notes|花|luk11,spd7",
+"曹彰,子文|曹彰|黄鬚児・曹彰|虎と格闘|素手で猛獣と格闘する怪力|dual|炎|atk11,hp9",
+"曹仁,子孝|曹仁|天人の曹仁|樊城の死守|水攻めの中、樊城を死守する|gravity|鉄|def12,hp9",
+"曹洪,子廉|曹洪|曹洪|身代わりの馬|主君に馬を譲り、身を挺して守る|cavalry|地|hp10,def8",
+"曹休,文烈|曹休|曹休|虎豹騎|精鋭・虎豹騎を率いて突撃する|cavalry|鉄|atk10,spd8",
+"曹真,子丹|曹真|曹真|八門金鎖の陣|八門金鎖の陣で敵を閉じ込める|warp|鉄|def10,atk8",
+"張郃,儁乂|張郃|巧変の張郃|巧変の用兵|地形に応じて巧みに陣を変える|dual|風|atk10,def8,spd8",
+"于禁,文則|于禁|五子良将・于禁|厳格な軍律|厳格な軍律で軍を統率する|soldiers|鉄|def10,atk8",
+"楽進,文謙|楽進|五子良将・楽進|先登の勇|真っ先に城壁を登る勇猛さ|dual|炎|atk10,spd8",
+"李典,曼成|李典|五子良将・李典|儒将の采配|学問を好む儒将の冷静な采配|notes|鉄|def9,luk8",
+"龐徳,令明|龐徳|白馬の龐徳|棺桶を担ぐ決死|棺桶を担いで出陣する決死の覚悟|dual|氷|atk11,hp9",
+"文聘,仲業|文聘|文聘|江夏の守り|長江の要衝を守り抜く|wave|水|def10,hp8",
+"臧覇,宣高|臧覇|臧覇|泰山の雄|泰山の豪傑を率いて戦う|gravity|地|atk9,hp10",
+"郭淮,伯済|郭淮|郭淮|雍州の守り|西方の国境を長年守り続ける|gravity|鉄|def10,atk8",
+"陳泰,玄伯|陳泰|陳泰|狄道の救援|包囲された味方を救い出す|dual|鉄|def9,atk9",
+"王基,伯輿|王基|王基|寿春の包囲|反乱軍を包囲し、兵糧攻めで落とす|soldiers|鉄|def10,atk8",
+"張特,子産|張特|張特|新城の死守|九十日間、呉の大軍から城を守り抜く|gravity|鉄|def12,hp9",
+"諸葛誕,公休|諸葛誕|諸葛誕|寿春の反乱|司馬氏に反旗を翻し、寿春に籠城する|flame|炎|atk9,hp9",
+"毌丘倹,仲恭|毌丘倹|毌丘倹|淮南の反乱|淮南で司馬氏に反乱を起こす|dual|鉄|atk9,def8",
+"文欽,仲若|文欽|文欽|猛将文欽|猛烈な突撃で敵陣を切り裂く|cavalry|炎|atk10,hp8",
+"王凌,彦雲|王凌|王凌|太尉の反乱|魏の太尉が司馬氏打倒を謀る|gravity|鉄|def9,hp8",
+"曹爽,昭伯|曹爽|曹爽|高平陵の変|司馬懿のクーデターに敗れる大将軍|gravity|地|hp9,def7",
+"何晏,平叔|何晏|何晏|清談の才|清談と玄学で名を馳せる美男子|notes|花|luk10,spd7",
+"蔣済,子通|蔣済|蔣済|三征遼東の策|遼東征伐の策を授ける老臣|notes|鉄|def9,luk8",
+"高柔,文恵|高柔|高柔|廷尉の公正|公正な裁判で知られる廷尉|holy|光|def10,luk7",
+"陳群,長文|陳群|陳群|九品中正|九品中正法で人材を登用する|notes|光|def9,luk9",
+"司馬昭,子上|司馬昭|司馬昭|路人皆知|その野心は路人も知る、司馬氏の跡継ぎ|warp|闇|atk10,def9",
+"司馬師,子元|司馬師|司馬師|廃立の権|皇帝を廃立するほどの権勢|gravity|闇|def11,atk8",
+"鄧艾,士載|鄧艾|鄧艾|陰平の奇襲|険しい陰平の山道を越え、蜀を滅ぼす|cavalry|地|atk11,spd9",
+"鍾会,士季|鍾会|鍾会|蜀滅亡の立役者|姜維と組んで反乱を企てる野心家|dual|闇|atk10,luk8",
+"羊祜,叔子|羊祜|羊祜|呉を滅ぼす準備|十年かけて呉討伐の準備を整える|notes|光|def10,luk9",
+"杜預,元凱|杜預|杜預|破竹の勢い|破竹の勢いで呉を滅ぼす|dual|鉄|atk10,def8",
+"王濬,士治|王濬|王濬|楼船の大艦隊|大艦隊で長江を下り、呉を滅ぼす|wave|水|atk10,hp9",
+"賈充,公閭|賈充|賈充|司馬氏の腹心|司馬氏の天下取りを支える腹心|warp|闇|def9,luk9",
+"田豫,国譲|田豫|田豫|北方の守り|北方の異民族を長年抑え続ける|gravity|氷|def10,atk8",
+"孫礼,徳達|孫礼|孫礼|并州の守り|西方の国境を守る剛直な将|gravity|鉄|def10,hp8",
+"陸抗,幼節|陸抗|陸抗|西陵の戦い|羊祜と対峙し、呉の国境を守る|wave|水|def11,atk8",
+"楊儀,威公|楊儀|楊儀|孔明亡き後の撤退|孔明の死後、全軍を無事に撤退させる|warp|星|def9,luk8",
+"費禕,文偉|費禕|費禕|蜀の宰相|孔明亡き後の蜀を支える宰相|notes|光|def10,luk8",
+"蔣琬,公琰|蔣琬|蔣琬|社稷の器|孔明が後継に指名した社稷の器|gravity|地|def10,hp8",
+"董允,休昭|董允|董允|匡救の臣|皇帝の過ちを諌める忠臣|holy|光|def10,luk7",
+"向寵,巨違|向寵|向寵|宿衛の将|孔明が推した宿衛の将|gravity|鉄|def10,hp8",
+"廖化,元倹|廖化|廖化|蜀の生き字引|蜀の建国から滅亡まで生き抜いた老将|dual|地|hp11,def8",
+"張翼,伯恭|張翼|張翼|蜀の重臣|北伐に異を唱えた蜀の重臣|gravity|鉄|def9,atk8",
+"王平,子均|王平|王平|街亭の奮戦|街亭で味方の退却を支える|gravity|鉄|def11,atk8",
+"馬忠,徳信|馬忠|馬忠|南中の平定|南中の反乱を平定する|dual|花|atk9,def8",
+"張嶷,伯岐|張嶷|張嶷|越嶲の守り|南方の異民族と戦い続ける|dual|花|atk9,hp9",
+"羅憲,令則|羅憲|羅憲|永安の死守|蜀滅亡後も永安城を守り抜く|gravity|鉄|def11,hp9",
+"霍弋,紹先|霍弋|霍弋|南中の守り|南中を守り、晋に降る|gravity|花|def10,atk8",
+"鄧芝,伯苗|鄧芝|鄧芝|呉との同盟|呉との同盟を回復させる外交官|notes|光|def9,luk9",
+"馬良,季常|馬良|馬良|白眉|五常の中でも白眉と称される才|notes|光|luk10,def7",
+"馬謖,幼常|馬謖|馬謖|泣いて馬謖を斬る|街亭で敗れ、孔明に泣いて斬られる|gravity|地|atk8,luk6",
+"伊籍,機伯|伊籍|伊籍|蜀の外交官|呉への使者として機転を利かせる|notes|水|luk9,spd8",
+"簡雍,憲和|簡雍|簡雍|劉備の旧友|劉備の旧友、放浪の説客|notes|風|luk9,spd8",
+"孫乾,公祐|孫乾|孫乾|劉備の使者|劉備の使者として各地を奔走する|notes|風|luk8,def7",
+"糜竺,子仲|糜竺|糜竺|劉備の後援者|財産を投じて劉備を支える大商人|barrage|星|luk10,hp8",
+"糜芳,子方|糜芳|糜芳|荊州の裏切り|関羽を裏切り、呉に降る|wave|水|def7,luk6",
+"傅士仁,君義|傅士仁|傅士仁|公安の裏切り|糜芳とともに呉に降る|wave|水|def7,atk7",
+"劉封|劉封|劉封|劉備の養子|孟達を見捨て、劉備に処刑される|dual|鉄|atk9,hp8",
+"孟達,子慶|孟達|孟達|二重の裏切り|魏と蜀の間を揺れ動く裏切り者|warp|闇|spd9,luk7",
+"李厳,正方|李厳|李厳|託孤の重臣|孔明とともに後事を託される|gravity|鉄|def10,atk8",
+"呉懿,子遠|呉懿|呉懿|蜀の外戚|皇后の兄、蜀の重臣|gravity|地|def9,hp8",
+"関興,安国|関興|関興|関羽の子・関興|父の仇を討つ若き将|dual|花|atk10,spd8",
+"関平,坦之|関平|関平|関羽の養子・関平|父とともに麦城で散る|dual|花|atk9,def8",
+"関索|関索|関索|花関索|花のような美貌の関羽の子|dual|花|atk9,spd9",
+"周倉|周倉|周倉|関羽の従者|青龍偃月刀を担ぐ関羽の従者|gravity|地|hp10,atk9",
+"張苞,興国|張苞|張苞|張飛の子・張苞|父譲りの豪勇で戦う若将|dual|炎|atk10,hp8",
+"裴元紹|裴元紹|裴元紹|黄巾の残党|黄巾の残党から関羽に仕える|dual|地|atk8,hp9",
+"管亥|管亥|管亥|黄巾の猛将|北海を包囲した黄巾の猛将|gravity|地|atk10,hp9",
+"張角|張角|大賢良師・張角|蒼天已死|蒼天已死、黄天当立。黄巾の乱を起こす|lightning|雷|atk10,luk10",
+"張宝|張宝|地公将軍・張宝|地公将軍|黄巾の地公将軍、妖術を使う|warp|闇|atk9,luk8",
+"張梁|張梁|人公将軍・張梁|人公将軍|黄巾の人公将軍|flame|炎|atk9,hp8",
+"程遠志|程遠志|程遠志|黄巾の将|劉備軍と戦った黄巾の将|dual|地|atk8,hp8",
+"鄧茂|鄧茂|鄧茂|黄巾の副将|張飛に討たれた黄巾の副将|dual|地|atk8,spd7",
+"高昇|高昇|高昇|黄巾の将|黄巾軍の将|gravity|地|atk8,hp9",
+"厳政|厳政|厳政|張角の弟子|張角の弟子|warp|闇|luk8,atk7",
+"孫仲|孫仲|孫仲|黄巾の将|黄巾軍の将|dual|地|atk8,hp8",
+"韓忠|韓忠|韓忠|黄巾の将|宛城を守った黄巾の将|gravity|地|def8,atk8",
+"趙弘|趙弘|趙弘|黄巾の将|黄巾軍の将|dual|地|atk8,hp8",
+"波才|波才|波才|黄巾の将|皇甫嵩と戦った黄巾の将|flame|炎|atk9,hp8",
+"彭脱|彭脱|彭脱|黄巾の将|黄巾軍の将|dual|地|atk8,hp8",
+"何儀|何儀|何儀|黄巾の残党|黄巾の残党の頭目|dual|地|atk8,hp9",
+"何曼|何曼|何曼|截天夜叉・何曼|截天夜叉と呼ばれた黄巾の猛将|dual|闇|atk10,hp9",
+"劉辟|劉辟|劉辟|黄巾の残党|汝南の黄巾残党|dual|地|atk8,hp8",
+"龔都|龔都|龔都|黄巾の残党|劉辟とともに劉備を迎える|dual|地|atk8,def7",
+"張燕,褚飛燕|張燕|飛燕・張燕|黒山軍|黒山軍を率いる山賊の頭目|dual|風|spd10,atk9",
+"明智光秀,十兵衛|明智光秀|本能寺の明智光秀|敵は本能寺にあり|本能寺で主君・信長を討つ|flame|闇|atk11,luk8",
+"石田三成,佐吉|石田三成|関ヶ原の石田三成|大一大万大吉|関ヶ原で家康に挑む西軍の中心|gravity|鉄|def9,luk8",
+"黒田官兵衛,如水,孝高|黒田官兵衛|軍師・黒田官兵衛|水攻め高松城|水攻めで城を沈める天才軍師|wave|水|luk11,def8",
+"竹中半兵衛,重治|竹中半兵衛|軍師・竹中半兵衛|稲葉山城乗っ取り|わずかな兵で稲葉山城を奪う|warp|星|luk11,spd8",
+"柴田勝家,権六|柴田勝家|鬼柴田・柴田勝家|瓶割り柴田|瓶を割って水を断ち、決死で戦う|dual|炎|atk11,hp9",
+"丹羽長秀,五郎左|丹羽長秀|米五郎左・丹羽長秀|織田家の重臣|織田家の重臣として内政を支える|gravity|地|def10,hp8",
+"滝川一益,左近|滝川一益|滝川一益|進むも退くも一益|織田家の重臣、関東管領|dual|鉄|atk9,def8",
+"池田恒興|池田恒興|池田恒興|織田家の宿老|信長の乳兄弟、織田家の宿老|dual|地|atk9,hp9",
+"森長可|森長可|鬼武蔵・森長可|鬼武蔵の突撃|鬼武蔵と恐れられた猛将|dual|炎|atk11,spd8",
+"森蘭丸,成利|森蘭丸|森蘭丸|本能寺の小姓|本能寺で信長とともに散る小姓|dual|花|spd10,atk8",
+"羽柴秀長,秀長|羽柴秀長|羽柴秀長|秀吉の弟・秀長|秀吉の天下取りを支える弟|gravity|地|def10,hp8",
+"蜂須賀小六,正勝|蜂須賀小六|蜂須賀小六|墨俣の川並衆|川並衆を率いて墨俣築城を助ける|wave|水|atk9,spd8",
+"前田利家,犬千代|前田利家|槍の又左・前田利家|槍の又左|槍の又左と呼ばれた前田家の祖|dual|鉄|atk10,def9",
+"佐々成政|佐々成政|佐々成政|さらさら越え|冬の立山を越えて家康に会いに行く|ice|氷|hp10,def8",
+"森可成|森可成|森可成|攻めの三左|攻めの三左と呼ばれた織田家臣|dual|炎|atk10,hp8",
+"織田信秀|織田信秀|織田信秀|尾張の虎・信秀|尾張の虎、信長の父|dual|炎|atk10,hp8",
+"織田信行,信勝|織田信行|織田信行|信長の弟・信行|兄・信長に謀反を企て粛清される|dual|闇|atk8,luk6",
+"織田信忠|織田信忠|織田信忠|信長の嫡男・信忠|二条城で父とともに散る嫡男|flame|炎|atk9,def8",
+"織田信雄|織田信雄|織田信雄|信長の次男・信雄|小牧・長久手で家康と組む|gravity|地|hp9,def7",
+"織田信孝|織田信孝|織田信孝|信長の三男・信孝|清洲会議で敗れ自害する|dual|鉄|atk8,hp8",
+"織田秀信,三法師|織田秀信|織田秀信|三法師|清洲会議で織田家の後継に選ばれる|gravity|地|luk9,hp7",
+"豊臣秀頼|豊臣秀頼|豊臣秀頼|大坂城の秀頼|大坂の陣で豊臣家とともに散る|flame|炎|hp9,luk7",
+"豊臣秀次|豊臣秀次|豊臣秀次|関白・秀次|関白に就くも切腹を命じられる|gravity|地|hp8,luk6",
+"徳川秀忠|徳川秀忠|徳川秀忠|二代将軍・秀忠|関ヶ原に遅参した二代将軍|gravity|地|def10,hp8",
+"徳川家光|徳川家光|徳川家光|三代将軍・家光|生まれながらの将軍、鎖国を完成させる|gravity|鉄|def11,luk8",
+"松平忠輝|松平忠輝|松平忠輝|家康の六男・忠輝|家康の六男、改易される|dual|鉄|atk9,hp8",
+"結城秀康|結城秀康|結城秀康|家康の次男・秀康|秀吉の養子となった家康の次男|dual|鉄|atk9,def8",
+"徳川頼房|徳川頼房|徳川頼房|水戸黄門の父・頼房|水戸徳川家の祖|gravity|地|def9,hp8",
+"徳川頼宣|徳川頼宣|徳川頼宣|紀州徳川家の祖・頼宣|紀州徳川家の祖|gravity|地|def9,hp8",
+"徳川義直|徳川義直|徳川義直|尾張徳川家の祖・義直|尾張徳川家の祖|gravity|地|def9,luk8",
+"本多忠勝,平八郎|本多忠勝|戦国最強・本多忠勝|蜻蛉切|生涯傷一つ負わなかった戦国最強の将|dual|鉄|atk12,def11,hp9",
+"榊原康政,小平太|榊原康政|徳川四天王・榊原康政|徳川四天王|徳川四天王の一人、文武両道|dual|鉄|atk10,def9",
+"井伊直政,赤鬼|井伊直政|赤鬼・井伊直政|井伊の赤備え|赤備えを率いる徳川四天王|cavalry|炎|atk11,spd9",
+"酒井忠次|酒井忠次|徳川四天王・酒井忠次|海老すくい|徳川四天王の筆頭|dual|地|def10,atk9",
+"服部半蔵,正成|服部半蔵|忍びの服部半蔵|伊賀越え|伊賀越えで家康を救う忍びの頭領|warp|闇|spd11,atk9",
+"渡辺守綱|渡辺守綱|槍半蔵・渡辺守綱|槍半蔵|槍半蔵と呼ばれた徳川家臣|dual|鉄|atk10,def8",
+"夏目吉信|夏目吉信|夏目吉信|身代わりの夏目|三方ヶ原で家康の身代わりに散る|cavalry|炎|hp10,atk9",
+"鳥居元忠|鳥居元忠|鳥居元忠|伏見城の死守|伏見城で西軍を食い止めて散る|gravity|鉄|def11,hp9",
+"平岩親吉|平岩親吉|平岩親吉|家康の傅役|家康の傅役を務めた宿老|gravity|地|def9,hp9",
+"石川数正|石川数正|石川数正|出奔の数正|秀吉のもとへ出奔した徳川重臣|warp|風|spd9,luk7",
+"大久保忠世|大久保忠世|大久保忠世|徳川の宿老|徳川家の宿老、三河武士の鑑|gravity|鉄|def10,hp9",
+"大久保忠隣|大久保忠隣|大久保忠隣|江戸幕府の大老|幕府の大老として権勢を振るう|gravity|鉄|def10,luk8",
+"本多正信|本多正信|本多正信|家康の謀臣|家康の謀臣として幕府を支える|warp|闇|luk10,def9",
+"本多正純|本多正純|本多正純|宇都宮城釣り天井|正信の子、改易される|gravity|鉄|def9,luk6",
+"土井利勝|土井利勝|土井利勝|幕府の大老・利勝|三代将軍を支えた大老|gravity|地|def11,luk8",
+"酒井忠世|酒井忠世|酒井忠世|幕府の老中|幕府の老中として政務を担う|gravity|鉄|def10,hp8",
+"青山忠俊|青山忠俊|青山忠俊|江戸の青山|江戸の青山の地名の由来となった重臣|gravity|地|def9,hp8",
+"永井直勝|永井直勝|永井直勝|永井の槍|槍の名手として知られる徳川家臣|dual|鉄|atk10,def8",
+"安藤重信|安藤重信|安藤重信|幕府の老中|幕府の老中|gravity|鉄|def9,hp8",
+"板倉勝重|板倉勝重|板倉勝重|京都所司代|京都所司代として京を治める|gravity|地|def10,luk8",
+"板倉重宗|板倉重宗|板倉重宗|京都所司代・重宗|父に続いて京都所司代を務める|gravity|地|def10,hp8",
+"松平信綱,知恵伊豆|松平信綱|知恵伊豆・松平信綱|知恵伊豆|知恵伊豆と呼ばれた幕府の老中|notes|星|luk11,def9",
+"阿部忠秋|阿部忠秋|阿部忠秋|幕府の老中|家光の側近、老中|gravity|鉄|def10,hp8",
+"保科正之|保科正之|保科正之|家光の弟・正之|家光の異母弟、会津藩祖|gravity|光|def11,luk9",
+"井伊直孝|井伊直孝|井伊直孝|井伊の赤備え・直孝|大坂の陣で真田幸村を討つ|cavalry|炎|atk11,def9",
+"酒井忠勝|酒井忠勝|酒井忠勝|幕府の大老・忠勝|幕府の大老|gravity|鉄|def10,hp8",
+"松平乗寿|松平乗寿|松平乗寿|幕府の老中|幕府の老中|gravity|鉄|def9,hp8",
+"堀田正盛|堀田正盛|堀田正盛|家光の側近・正盛|家光に殉死した側近|dual|鉄|def9,hp9",
+"阿部重次|阿部重次|阿部重次|幕府の老中|幕府の老中|gravity|鉄|def9,hp8",
+"太田資宗|太田資宗|太田資宗|幕府の老中|幕府の老中|gravity|鉄|def9,hp8",
+"松平正綱|松平正綱|松平正綱|幕府の勘定奉行|幕府の財政を担う勘定奉行|notes|地|def9,luk8",
+"伊奈忠次|伊奈忠次|伊奈忠次|関東郡代|関東の治水と開発を担う|wave|水|def9,hp9",
+"成瀬正成|成瀬正成|成瀬正成|尾張の附家老|尾張徳川家の附家老|gravity|鉄|def10,hp8",
+"竹腰正信|竹腰正信|竹腰正信|尾張の附家老|尾張徳川家の附家老|gravity|鉄|def9,hp8",
+"石川家成|石川家成|石川家成|徳川の重臣|徳川家の重臣|gravity|鉄|def9,hp8",
+"林通勝|林通勝|林通勝|織田家の宿老|織田家の宿老|gravity|地|def9,hp8",
+"平手政秀|平手政秀|平手政秀|信長の傅役|信長の傅役、諌死する|gravity|地|def9,luk8",
+"佐久間信盛|佐久間信盛|佐久間信盛|退き佐久間|退き佐久間と呼ばれた織田家臣|gravity|鉄|def10,hp8",
+"松平清康|松平清康|松平清康|三河の虎・清康|三河を統一した家康の祖父|dual|炎|atk10,hp8",
+"松平広忠|松平広忠|松平広忠|家康の父・広忠|家康の父、織田と今川に翻弄される|gravity|地|def8,hp8"
+];
+const HISTORY=HISTORY_RAW.map(row=>{
+  const p=row.split("|");
+  const bias={};
+  for(const b of p[7].split(",")){const m=b.match(/^([a-z]+)(\d+)$/);if(m)bias[m[1]]=+m[2]}
+  return {aliases:p[0].split(","),display:p[1],epithet:p[2],ability:p[3],desc:p[4],effect:p[5],element:p[6],bias};
+});
+
+
+/* ================= 神話 / anime / manga special判定 =================
+   series|aliases|epithet|skill(最強の技・形態・装備)|effect|element|tier
+   神話を先に置く：ガブリエル=大天使、ヘラクレス/メドゥーサ=神話版、スザク=朱雀が優先。
+   アニメ版はガブリエル・ミラー / バーサーカー / ライダー / 枢木スザクで引ける。
+   孫悟空はアニメ判定のまま（神話版の行は置かない）。 */
+const ANIME_RAW=`天使・堕天使|ルシファー|堕天使の王・明けの明星|堕天の劫火|flame|闇|SS
+天使・堕天使|ミカエル,大天使ミカエル|大天使長|聖剣の審判|holy|光|SS
+天使・堕天使|ガブリエル,大天使ガブリエル|神の伝令|神託のラッパ|holy|光|S
+天使・堕天使|ラファエル,大天使ラファエル|癒しの天使|聖なる癒し|holy|光|S
+天使・堕天使|ウリエル,大天使ウリエル|神の炎|劫火の剣|flame|炎|S
+天使・堕天使|サリエル|魂を司る天使|魂の裁き|holy|光|A
+天使・堕天使|ラグエル|神の友|天の裁き|holy|光|A
+天使・堕天使|レミエル|雷鳴の天使|神の雷|lightning|雷|A
+天使・堕天使|アザゼル|堕天使の首領|堕天の槍|dual|闇|S
+天使・堕天使|サマエル|死の天使|死の毒|warp|闇|S
+天使・堕天使|ベリアル|虚無の魔王|虚無の誘惑|charm|闇|S
+天使・堕天使|ベルゼブブ,ベルゼバブ,ベルゼブル|蠅の王・暴食の大罪|蠅の群れ|soldiers|闇|S
+天使・堕天使|アスモデウス,アスモダイ|色欲の大罪|色欲の炎|charm|炎|S
+天使・堕天使|レヴィアタン,リヴァイアサン|嫉妬の大罪・海の怪物|大海嘯|wave|水|S
+天使・堕天使|マモン|強欲の大罪|黄金の呪い|gravity|地|A
+天使・堕天使|ベルフェゴール,ベルフェゴル|怠惰の大罪|怠惰の霧|warp|闇|A
+天使・堕天使|サタン|魔王|地獄の業火|flame|闇|SS
+天使・堕天使|メタトロン|天の書記|天界の記録|holy|光|S
+天使・堕天使|サンダルフォン|大地の天使|大地の祈り|gravity|地|A
+天使・堕天使|セラフィム,熾天使|六翼の熾天使|六翼の劫火|flame|炎|A
+天使・堕天使|ケルビム,智天使,ケルブ|智天使|智天使の剣|holy|光|A
+ギリシャ神話|ゼウス|オリンポスの主神|雷霆ケラウノス|lightning|雷|SS
+ギリシャ神話|ポセイドン|海神|大津波|wave|水|S
+ギリシャ神話|ハデス|冥界の王|冥界の門|warp|闇|S
+ギリシャ神話|アテナ|知恵と戦略の女神|アイギスの盾|holy|光|S
+ギリシャ神話|アポロン|太陽と音楽の神|太陽の矢|bullets|光|S
+ギリシャ神話|アルテミス|月と狩猟の女神|月光の矢|bullets|氷|S
+ギリシャ神話|アレス|戦の神|血戦の槍|dual|炎|S
+ギリシャ神話|アフロディーテ|愛と美の女神|愛の魅了|charm|花|A
+ギリシャ神話|ヘルメス|伝令神|神速の翼|warp|風|A
+ギリシャ神話|ヘファイストス|鍛冶の神|神器鍛造|gear|炎|A
+ギリシャ神話|デメテル|豊穣の女神|大地の恵み|petals|地|A
+ギリシャ神話|ディオニュソス|酒と狂乱の神|狂乱の宴|charm|花|A
+ギリシャ神話|ヘラクレス,ヘーラクレース|大英雄|十二の功業|gravity|地|S
+ギリシャ神話|アキレウス,アキレス|アカイア最強の戦士|流星の槍|dual|風|A
+ギリシャ神話|オデュッセウス|千の策謀|トロイの木馬|soldiers|鉄|A
+ギリシャ神話|ペルセウス|メドゥーサ殺しの英雄|石化の首|ice|氷|A
+ギリシャ神話|クロノス|巨神王|時の鎌|dual|闇|S
+ギリシャ神話|ガイア|大地母神|大地の怒り|gravity|地|S
+ギリシャ神話|ウラノス|天空神|天空の圧|gravity|星|S
+ギリシャ神話|プロメテウス|火を盗んだ巨神|人類への火|flame|炎|A
+ギリシャ神話|アトラス|天を支える巨神|天空担ぎ|gravity|地|A
+ギリシャ神話|メドゥーサ,メデューサ|石化の魔物|石化の魔眼|ice|闇|A
+ギリシャ神話|ミノタウロス|迷宮の怪物|迷宮の突進|gravity|地|B
+ギリシャ神話|ケルベロス|冥界の番犬|三つ首の咆哮|flame|闇|B
+ギリシャ神話|ヒュドラ|不死の九頭蛇|毒の九頭|wave|水|A
+ギリシャ神話|キメラ|三獣合成の怪物|火炎のブレス|flame|炎|B
+ギリシャ神話|ペガサス,天馬|天馬|天翔ける蹄|dual|風|B
+ギリシャ神話|フェニックス,不死鳥|不死鳥|不死の再生|flame|炎|A
+北欧神話|オーディン|全父・主神|グングニル|bullets|星|SS
+北欧神話|トール,ソー|雷神|ミョルニル|lightning|雷|S
+北欧神話|ロキ|悪戯と変身の神|変身と策略|warp|闇|S
+北欧神話|フレイヤ,フレイア|愛と戦の女神|セイズの魔術|charm|花|A
+北欧神話|フレイ|豊穣神|勝利の剣|dual|光|A
+北欧神話|バルドル|光の神|光の加護|holy|光|A
+北欧神話|ヘル|死者の女王|死者の国|warp|闇|A
+北欧神話|フェンリル|神殺しの巨狼|神を喰らう顎|dual|闇|S
+北欧神話|ヨルムンガンド|世界蛇|世界を巻く毒|wave|水|S
+北欧神話|スルト|炎の巨人王|終末の炎剣|flame|炎|S
+北欧神話|ティール|戦と正義の神|片腕の誓い|dual|鉄|A
+北欧神話|ヘイムダル|虹の橋の番人|ギャラルホルン|notes|音|A
+北欧神話|ヴァルキリー|戦乙女|戦場の選定|holy|光|B
+北欧神話|ミーミル|知恵の巨人|知恵の泉|wave|水|B
+北欧神話|ユグドラシル|世界樹|世界樹の根|gravity|地|A
+インド神話|シヴァ|破壊と再生の神|破壊の舞踏ターンダヴァ|flame|闇|SS
+インド神話|ヴィシュヌ|維持の神|スダルシャナ・チャクラ|dual|光|SS
+インド神話|ブラフマー|創造神|創造の言葉|holy|光|SS
+インド神話|インドラ|雷霆の神|ヴァジュラ|lightning|雷|S
+インド神話|カリ,カーリー|破壊の女神|破壊の舞踏|dual|闇|S
+インド神話|ドゥルガー,ドゥルガ|戦いの女神|魔神討伐|dual|炎|S
+インド神話|ガネーシャ,ガネーシュ|知恵と障害除去の神|障害除去|gravity|地|A
+インド神話|ハヌマーン,ハヌマン|猿神|ランカー大火炎|flame|炎|A
+インド神話|ラーマ|英雄王|ブラフマーストラ|bullets|光|A
+インド神話|クリシュナ|神の化身|神の姿ヴィシュヴァルーパ|holy|光|S
+インド神話|アルジュナ|弓の英雄|ガーンディーヴァ|bullets|風|A
+インド神話|カルナ|太陽の子|ヴァサヴィ・シャクティ|lightning|雷|A
+インド神話|アグニ|火神|聖火|flame|炎|A
+インド神話|ヴァーユ|風神|疾風|dual|風|A
+インド神話|スーリヤ,スーリア|太陽神|太陽の戦車|flame|光|A
+インド神話|チャンドラ|月神|月光|holy|氷|B
+インド神話|ヤマ|死の神|死の裁き|warp|闇|A
+インド神話|クベーラ|財宝の神|財宝の雨|barrage|星|B
+インド神話|ラクシュミー,ラクシュミ|富と美の女神|繁栄の祝福|holy|花|B
+インド神話|サラスヴァティー,サラスワティ|学問と音楽の女神|ヴィーナの調べ|notes|音|B
+インド神話|パールヴァティー,パールヴァティ|山の女神|母なる力|gravity|地|A
+エジプト神話|ラー,ラー神|太陽神|太陽の光|holy|光|SS
+エジプト神話|オシリス|冥界の王|冥界の裁き|warp|闇|S
+エジプト神話|イシス|魔法の女神|復活の魔法|holy|光|A
+エジプト神話|セト,セット|嵐と混沌の神|砂嵐|gravity|地|A
+エジプト神話|ホルス|天空の神|ホルスの眼|holy|光|A
+エジプト神話|アヌビス|死者の守護者|心臓の天秤|warp|闇|A
+エジプト神話|バステト|猫の女神|猫の爪|dual|花|B
+エジプト神話|トート,トト|知恵の神|知恵の書|notes|音|B
+エジプト神話|ハトホル|愛と音楽の女神|愛の祝福|charm|花|B
+エジプト神話|セクメト|戦と疫病の女神|太陽の怒り|flame|炎|A
+古代神話|バアル|嵐の神|雷雨|lightning|雷|A
+日本神話|アマテラス,天照大神|太陽の女神|天照|holy|光|SS
+日本神話|スサノオ,須佐之男,スサノオノミコト|嵐の神|八岐大蛇退治|dual|風|S
+日本神話|ツクヨミ,月読,ツクヨミノミコト|月の神|月読|holy|氷|A
+日本神話|イザナギ,伊邪那岐|国生みの神|天沼矛|dual|地|S
+日本神話|イザナミ,伊邪那美|黄泉の女神|黄泉の呪い|warp|闇|S
+日本神話|オオクニヌシ,大国主,大国主命|国造りの神|国造り|gravity|地|A
+日本神話|タケミカヅチ,武甕槌|雷と剣の神|布都御魂|lightning|雷|A
+日本神話|フツヌシ,経津主|剣の神|神剣|dual|鉄|A
+日本神話|イナリ,稲荷,お稲荷さん|稲荷神|五穀豊穣|petals|花|B
+日本神話|ライジン,雷神|雷神|雷太鼓|lightning|雷|A
+日本神話|フウジン,風神|風神|風袋|dual|風|A
+日本神話|ヤマタノオロチ,八岐大蛇|八つの頭の大蛇|八首の咆哮|wave|水|A
+日本神話|キリン|聖獣|聖獣の加護|holy|光|B
+日本神話|リュウ,龍,竜|龍神|龍の咆哮|wave|水|A
+日本神話|ホウオウ,鳳凰|鳳凰|鳳凰の炎|flame|炎|A
+日本神話|ビャッコ,白虎|白虎|白虎の爪|dual|鉄|A
+日本神話|ゲンブ,玄武|玄武|玄武の守り|gravity|水|A
+日本神話|セイリュウ,青龍|青龍|青龍の雷|lightning|雷|A
+日本神話|スザク,朱雀|朱雀|朱雀の炎|flame|炎|A
+日本の妖怪|キュウビ,九尾の狐|九尾の狐|妖狐の炎|flame|炎|A
+日本の妖怪|テング,天狗|天狗|神通力|warp|風|B
+日本の妖怪|カッパ,河童|河童|水の相撲|wave|水|C
+日本の妖怪|オニ,鬼|鬼|金棒|gravity|地|B
+日本の妖怪|ユキオンナ,雪女|雪女|吹雪|ice|氷|B
+日本の妖怪|ロクロクビ,ろくろ首|ろくろ首|伸びる首|dual|闇|C
+日本の妖怪|カマイタチ,鎌鼬|鎌鼬|真空の鎌|dual|風|B
+日本の妖怪|ヌエ,鵺|鵺|怪鳥の呪い|warp|闇|B
+中国神話|哪吒,ナタク|三太子|風火輪|flame|炎|A
+中国神話|二郎神,二郎真君|顕聖二郎真君|天眼|holy|光|A
+中国神話|玉皇大帝,玉帝|天帝|天帝の勅命|holy|光|SS
+中国神話|盤古,パンクー|開天闢地の巨神|開天の斧|gravity|地|SS
+中国神話|女媧,ジョカ|人類の母|補天の石|gravity|地|S
+中国神話|伏羲,フッキ|八卦の祖|八卦|holy|星|A
+中国神話|麒麟|聖獣|聖獣の威光|holy|光|A
+中国神話|貔貅,ヒキュウ|財を呼ぶ獣|招財|gravity|地|B
+中国神話|饕餮,トウテツ|暴食の凶獣|暴食|gravity|闇|B
+中国神話|混沌,コントン|混沌の凶獣|混沌|warp|闇|B
+中国神話|窮奇,キュウキ|凶獣|凶行|dual|闇|B
+中国神話|檮杌,トウゴツ|凶獣|頑迷|gravity|闇|B
+アステカ神話|ケツァルコアトル|羽毛の蛇|羽毛の蛇の風|dual|風|S
+アステカ神話|テスカトリポカ|煙る鏡|煙る鏡|warp|闇|S
+クトゥルフ神話|クトゥルフ|旧支配者|夢の呼び声|warp|闇|SS
+クトゥルフ神話|アザトース|盲目白痴の魔神|混沌の核|warp|闇|SS
+クトゥルフ神話|ニャルラトホテプ|這い寄る混沌|千の仮面|warp|闇|S
+クトゥルフ神話|ヨグ＝ソトース|時空の門|時空の門|warp|星|SS
+クトゥルフ神話|シュブ＝ニグラス|黒山羊|千の仔|soldiers|闇|S
+クトゥルフ神話|ダゴン|深きもの|深海の咆哮|wave|水|A
+クトゥルフ神話|ハスター|黄衣の王|黄衣の風|dual|風|A
+クトゥルフ神話|ツァトゥグァ,ツァトゥグア|怠惰の神|眠りの呪い|warp|闇|A
+クトゥルフ神話|イグ|蛇の父|蛇の呪い|dual|地|B
+クトゥルフ神話|クトゥグア,クトゥグァ|生ける炎|生ける炎|flame|炎|A
+バキ|範馬勇次郎,勇次郎|地球最強の生物|地球最強|gravity|闇|SS
+バキ|範馬刃牙,刃牙|地上最強を目指す少年|鬼の貌|flame|炎|S
+バキ|愚地独歩,独歩|武神|正拳突き|gravity|地|A
+バキ|花山薫,花山|日本一の喧嘩師|握撃|gravity|地|A
+バキ|烈海王|中国武術の粋|消力|warp|風|A
+バキ|範馬勇一郎,勇一郎|範馬の血の源流|範馬の血|gravity|闇|SS
+バキ|ジャック・ハンマー,ジャック範馬|噛みつきジャック|噛みつき|dual|闇|S
+バキ|渋川剛気,渋川|合気の達人|合気|warp|風|A
+バキ|加藤清澄|地下闘技場の闘士|実戦格闘|dual|地|B
+バキ|本部以蔵,本部|実戦柔術の達人|本部流柔術|dual|鉄|A
+バキ|鎬昂昇,昂昇|鎬流空手の兄|鎬流空手|dual|風|B
+バキ|鎬紅葉,紅葉|毒手の弟|毒手|petals|闇|B
+バキ|ビスケット・オリバ,オリバ|ミスター・アンチェイン|筋肉の鎧|gravity|地|A
+バキ|ドリアン,ドリアン海王|奇策の海王|中国拳法と奇策|warp|闇|B
+バキ|スペック|100歳の死刑囚|無呼吸連打|barrage|炎|B
+バキ|シコルスキー|ロシアの死刑囚|関節技|dual|氷|B
+バキ|柳龍光|空掌の使い手|空掌|wave|風|A
+バキ|寂海王|静寂の海王|中国拳法|warp|水|B
+バキ|郭海皇|中国拳法の最高峰|消力・極み|warp|光|S
+バキ|宮本武蔵|剣豪・宮本武蔵|無刀の斬撃|dual|鉄|S
+バキ|ピクル|ジュラ紀の原始人|恐竜殺しの噛みつき|dual|地|S
+バキ|野見宿禰,宿禰|相撲の始祖|相撲・張り手|gravity|地|A
+ドラゴンボール|孫悟空,悟空,カカロット|宇宙一の戦士|身勝手の極意|warp|光|SS
+ドラゴンボール|ベジータ|サイヤ人の王子|ファイナルフラッシュ|barrage|炎|S
+ドラゴンボール|孫悟飯,悟飯|潜在能力の塊|魔閃光|barrage|光|S
+ドラゴンボール|ピッコロ|ナメック星の戦士|魔貫光殺砲|bullets|光|A
+ドラゴンボール|フリーザ|宇宙の帝王|デスボール|gravity|闇|S
+ドラゴンボール|セル|完全体|かめはめ波|barrage|光|S
+ドラゴンボール|魔人ブウ,ブウ|破壊の魔人|人類絶滅攻撃|barrage|花|S
+ドラゴンボール|ビルス|破壊神|破壊|gravity|闇|SS
+ドラゴンボール|ブロリー|伝説の超サイヤ人|ギガンティックメテオ|flame|炎|S
+ドラゴンボール|クリリン|地球人最強の戦士|気円斬|dual|風|B
+ドラゴンボール|ウイス|破壊神の師・天使|時間の巻き戻し|warp|星|SS
+ドラゴンボール|トランクス|未来から来た戦士|バーニングアタック|flame|炎|A
+ドラゴンボール|ゴテンクス|フュージョンの天才児|スーパーゴースト神風アタック|barrage|風|A
+ドラゴンボール|ベジット|ポタラ合体の戦士|ファイナルかめはめ波|barrage|光|S
+ドラゴンボール|ゴジータ|フュージョンの戦士|ソウルパニッシャー|holy|光|S
+ドラゴンボール|亀仙人,武天老師|武術の神様|魔封波|warp|水|B
+ドラゴンボール|ヤムチャ|元盗賊の戦士|狼牙風風拳|dual|風|C
+ドラゴンボール|天津飯|三つ目の武道家|新気功砲|barrage|光|B
+ドラゴンボール|餃子|超能力の武道家|どどん波|bullets|星|C
+ドラゴンボール|人造人間17号,17号|永久エネルギーの戦士|バリア|holy|鉄|A
+ドラゴンボール|人造人間18号,18号|永久エネルギーの女戦士|気円斬|dual|鉄|A
+ドラゴンボール|ジレン|プライド・トルーパーズ最強|圧倒的な気|gravity|炎|S
+ドラゴンボール|ヒット|伝説の殺し屋|時とばし|warp|闇|S
+ドラゴンボール|ザマス|不死身の神|神の裁き|holy|闇|S
+ドラゴンボール|ゴクウブラック,ブラック|神の体を奪った男|神裂斬|dual|闇|S
+ワンパンマン|埼玉,サイタマ|趣味でヒーローをやっている者|マジ殴り|gravity|光|SS
+ワンパンマン|ジェノス|鬼サイボーグ|焼却砲|flame|炎|A
+ワンパンマン|タツマキ|戦慄のタツマキ|念動力|gravity|風|S
+ワンパンマン|ガロウ|人間怪人|流水岩砕拳|wave|水|S
+ワンパンマン|フブキ,地獄のフブキ|地獄の吹雪|念動力|gravity|風|B
+ワンパンマン|バング,シルバーファング|流水岩砕拳の達人|流水岩砕拳|wave|水|S
+ワンパンマン|キング|地上最強の男（自称）|キングエンジン|notes|地|C
+ワンパンマン|アトミック侍|剣聖|原子斬|dual|鉄|A
+ワンパンマン|金属バット|気合のヒーロー|気合|dual|鉄|A
+ワンパンマン|童帝|天才少年ヒーロー|ランドセル兵器|gear|鉄|B
+ワンパンマン|駆動騎士|サイボーグ騎士|戦術変形|gear|鉄|B
+ワンパンマン|豚神|大食いのヒーロー|消化|gravity|地|B
+ワンパンマン|超合金クロビカリ|超合金の筋肉|超合金筋肉|gravity|鉄|A
+ワンパンマン|閃光のフラッシュ|閃光の忍者|閃光斬|dual|光|A
+ワンパンマン|ゾンビマン|不死身のヒーロー|不死身|holy|闇|B
+ワンパンマン|ぷりぷりプリズナー|天使のヒーロー|天使☆ラッシュ|barrage|花|B
+ワンパンマン|背心尊者|背心のヒーロー|背心タックル|gravity|地|C
+ワンパンマン|金属騎士|ロボット軍団のヒーロー|ロボット軍団|soldiers|鉄|A
+ワンパンマン|watchdogマン,ワッチドッグマン|番犬のヒーロー|番犬の牙|dual|地|B
+ワンパンマン|ボロス|宇宙の覇者|崩星咆哮砲|barrage|星|S
+ワンパンマン|サイコス|怪人協会の参謀|念動力|gravity|闇|A
+ワンパンマン|オロチ|怪人王|怪人王の咆哮|flame|炎|S
+ワンパンマン|無免ライダー|正義のライダー|正義タックル|dual|地|C
+モブサイコ|モブ,影山茂夫|???%|感情爆発|gravity|星|S
+モブサイコ|霊幻新隆,霊幻|自称霊能力者|催眠パンチ|charm|光|C
+進撃の巨人|リヴァイ|人類最強の兵士|立体機動・回転斬り|dual|風|S
+進撃の巨人|エレン・イェーガー,エレン|進撃の巨人|始祖の力|gravity|地|S
+進撃の巨人|ミカサ|アッカーマンの末裔|立体機動斬撃|dual|風|A
+進撃の巨人|アルミン|知略の参謀|超大型巨人の爆発|flame|炎|A
+僕のヒーローアカデミア|緑谷出久,デク|ワン・フォー・オール継承者|デトロイトスマッシュ|gravity|風|S
+僕のヒーローアカデミア|爆豪勝己,爆豪,かっちゃん|爆破の天才|ハウザーインパクト|flame|炎|A
+僕のヒーローアカデミア|轟焦凍,轟|半冷半燃|赫灼熱拳・燐|flame|氷|A
+僕のヒーローアカデミア|オールマイト|平和の象徴|ユナイテッド・ステイツ・オブ・スマッシュ|gravity|光|S
+僕のヒーローアカデミア|エンデヴァー|炎のヒーロー|プロミネンスバーン|flame|炎|A
+僕のヒーローアカデミア|死柄木弔,死柄木|崩壊の象徴|崩壊|gravity|闇|S
+僕のヒーローアカデミア|相澤消太,相澤,イレイザーヘッド|抹消のヒーロー|抹消|warp|闇|B
+僕のヒーローアカデミア|麗日お茶子,麗日,お茶子|無重力のヒーロー|無重力|gravity|花|B
+僕のヒーローアカデミア|飯田天哉,飯田|エンジンのヒーロー|レシプロバースト|dual|風|B
+僕のヒーローアカデミア|切島鋭児郎,切島|漢気のヒーロー|硬化・安無嶺過武瑠|gravity|地|B
+僕のヒーローアカデミア|八百万百,八百万|創造のヒーロー|創造|gear|星|B
+僕のヒーローアカデミア|常闇踏陰,常闇|漆黒のヒーロー|黒影|warp|闇|A
+僕のヒーローアカデミア|蛙吹梅雨,蛙吹|蛙のヒーロー|蛙|wave|水|B
+僕のヒーローアカデミア|ホークス|速すぎる男|剛翼|dual|風|A
+僕のヒーローアカデミア|荼毘|蒼炎のヴィラン|蒼炎|flame|炎|A
+僕のヒーローアカデミア|トガヒミコ,トガ|変身のヴィラン|変身|charm|花|B
+僕のヒーローアカデミア|オール・フォー・ワン,AFO|魔王|個性強奪|warp|闇|S
+僕のヒーローアカデミア|ステイン,赤黒血染|ヒーロー殺し|凝血|dual|闇|A
+僕のヒーローアカデミア|ミルコ|兎のヒーロー|ルナアーク|dual|風|A
+僕のヒーローアカデミア|ベストジーニスト|繊維のヒーロー|ファイバーマスター|dual|花|B
+僕のヒーローアカデミア|エッジショット|忍者のヒーロー|紙肢|dual|闇|A
+僕のヒーローアカデミア|シンリンカムイ|樹木のヒーロー|漆黒の樹木|petals|花|B
+僕のヒーローアカデミア|Mt.レディ,マウントレディ|巨大化ヒーロー|巨大化|gravity|地|B
+僕のヒーローアカデミア|プレゼント・マイク|ヴォイスのヒーロー|ヴォイス|notes|音|B
+僕のヒーローアカデミア|ミッドナイト|18禁ヒーロー|眠り香|charm|花|B
+僕のヒーローアカデミア|グラントリノ|老練のヒーロー|ジェット|dual|風|B
+僕のヒーローアカデミア|サー・ナイトアイ,ナイトアイ|予知のヒーロー|予知|warp|星|B
+僕のヒーローアカデミア|ルミリオン,通形ミリオ|ビッグ3の太陽|透過|warp|光|A
+僕のヒーローアカデミア|天喰環,天喰|ビッグ3の再現|再現|dual|地|B
+僕のヒーローアカデミア|波動ねじれ,波動|ビッグ3の波動|波動|wave|星|B
+僕のヒーローアカデミア|壊理,エリ|巻き戻しの少女|巻き戻し|warp|光|A
+ソードアート・オンライン|キリト,桐ヶ谷和人|黒の剣士|スターバーストストリーム|dual|闇|A
+ソードアート・オンライン|アスナ,結城明日奈|閃光|リニアー|dual|光|A
+ソードアート・オンライン|リーファ,桐ヶ谷直葉|風妖精の剣士|ヴォーパルストライク|dual|風|B
+ソードアート・オンライン|シノン,朝田詩乃|幻影の狙撃手|ヘカートII狙撃|bullets|氷|A
+ソードアート・オンライン|ユージオ|青薔薇の剣士|記憶解放術・青薔薇|ice|氷|A
+ソードアート・オンライン|アリス,アリス・シンセシス・サーティ|金木犀の整合騎士|記憶解放術・金木犀|petals|光|A
+ソードアート・オンライン|クライン,壺井遼太郎|風林火山のリーダー|居合|dual|炎|B
+ソードアート・オンライン|エギル,アンドリュー・ギルバート・ミルズ|斧使いの商人|斧技|dual|地|B
+ソードアート・オンライン|シリカ,綾野珪子|竜使いの少女|ピナのブレス|wave|花|C
+ソードアート・オンライン|リズベット,篠崎里香|鍛冶屋の少女|メイス技|dual|炎|C
+ソードアート・オンライン|ユイ|メンタルヘルスの妖精|システム管理権限|holy|光|B
+ソードアート・オンライン|ヒースクリフ,茅場晶彦|血盟騎士団団長|神聖剣|holy|光|A
+ソードアート・オンライン|アドミニストレータ|最高司祭|システムコントロール|warp|星|S
+ソードアート・オンライン|ガブリエル,ガブリエル・ミラー|暗黒神ベクタ|暗黒騎士ベクタ|warp|闇|A
+ソードアート・オンライン|ポーラ|アインクラッドのプレイヤー|ソードスキル|dual|風|C
+ソードアート・オンライン|ヴァサゴ,PoH|笑う棺桶のリーダー|マテ・チョッパー|dual|闇|B
+ソードアート・オンライン|ユナ,重村悠那|歌姫|歌声|notes|音|B
+ソードアート・オンライン|エイジ,後澤鋭二|オーディナル・スケールの剣士|剣技|dual|鉄|B
+Fate|セイバー,アルトリア,アルトリア・ペンドラゴン|騎士王|約束された勝利の剣|holy|光|S
+Fate|ギルガメッシュ|英雄王|乖離剣エア|warp|光|SS
+Fate|衛宮士郎,士郎|正義の味方|無限の剣製|barrage|鉄|A
+Fate|遠坂凛|魔術師の令嬢|ガンド|bullets|星|B
+Fate|ランサー,クー・フーリン|光の御子|刺し穿つ死棘の槍|bullets|炎|A
+Fate|アーチャー,エミヤ|未来の英雄|無限の剣製|barrage|鉄|A
+Fate|ライダー,メドゥーサ|魔眼の女神|騎英の手綱|dual|闇|A
+Fate|キャスター,メディア|裏切りの魔女|破戒すべき全ての符|warp|星|A
+Fate|アサシン,佐々木小次郎|燕を斬る剣士|燕返し|dual|風|B
+Fate|バーサーカー,ヘラクレス|大英雄|十二の試練|gravity|地|S
+Fate|間桐桜,桜|虚数魔術の少女|虚数魔術|warp|闇|A
+Fate|イリヤ,イリヤスフィール|アインツベルンの少女|バーサーカー召喚|gravity|氷|B
+Fate|言峰綺礼,言峰|愉悦の神父|八極拳|dual|闇|B
+Fate|ジャンヌ・ダルク|オルレアンの聖女|我が神はここにありて|holy|光|A
+Fate|マシュ・キリエライト,マシュ|盾の少女|いまは遥か理想の城|holy|光|A
+Fate|藤丸立香,立香|人類最後のマスター|令呪|soldiers|光|B
+Fate|ソロモン|魔術王|人理の光|holy|星|S
+Fate|ゲーティア|人理焼却の獣|人理焼却式|flame|闇|SS
+Fate|ティアマト|原初の母|生命の海|wave|水|SS
+Fate|キングハサン,山の翁|死の天使|死告天使|dual|闇|S
+Fate|沖田総司,沖田|新選組一番隊隊長|無明三段突き|dual|風|A
+Fate|織田信長|第六天魔王|三千世界|barrage|炎|A
+Fate|スカサハ|影の国の女王|死に溢れる魔境への門|warp|闇|S
+コードギアス|ルルーシュ,ルルーシュ・ヴィ・ブリタニア|反逆の皇子|ギアス|charm|闇|A
+コードギアス|枢木スザク,スザク|白き騎士|ランスロット|dual|光|A
+コードギアス|C.C.,CC,シーツー|不老不死の魔女|コード|warp|花|A
+コードギアス|紅月カレン,カレン|紅蓮のエース|紅蓮聖天八極式|flame|炎|A
+コードギアス|ナナリー,ナナリー・ヴィ・ブリタニア|優しき皇女|ギアス看破|charm|光|C
+コードギアス|シュナイゼル,シュナイゼル・エル・ブリタニア|白き皇子|フレイヤ|barrage|星|A
+コードギアス|コーネリア,コーネリア・リ・ブリタニア|ブリタニアの魔女|グロースター|dual|鉄|B
+コードギアス|ユーフェミア,ユーフェミア・リ・ブリタニア|慈愛の皇女|行政特区日本|charm|花|C
+コードギアス|ジェレミア,ジェレミア・ゴットバルト|忠義の騎士|ギアスキャンセラー|warp|鉄|B
+コードギアス|ロロ,ロロ・ランペルージ|時間を止める弟|ギアス・時間停止|warp|闇|B
+コードギアス|シャルル,シャルル・ジ・ブリタニア|ブリタニア皇帝|ギアス・記憶改変|charm|闇|A
+コードギアス|V.V.,VV,ブイツー|不老不死の少年|コード|warp|星|B
+コードギアス|マリアンヌ,マリアンヌ・ヴィ・ブリタニア|閃光のマリアンヌ|ナイトメア操縦|dual|光|B
+コードギアス|藤堂鏡志郎,藤堂|奇跡の藤堂|斬月|dual|鉄|B
+コードギアス|扇要,扇|黒の騎士団副司令|指揮|soldiers|地|C
+コードギアス|玉城真一郎,玉城|黒の騎士団のムードメーカー|気合|dual|地|C
+コードギアス|ディートハルト,ディートハルト・リート|報道の男|プロパガンダ|notes|星|C
+コードギアス|ロイド,ロイド・アスプルンド|特派の天才技師|ランスロット開発|gear|鉄|C
+コードギアス|セシル,セシル・クルーミー|特派の技師|エナジーフィラー|gear|水|C
+コードギアス|ニーナ,ニーナ・アインシュタイン|フレイヤの開発者|フレイヤ|barrage|星|B
+コードギアス|ミレイ,ミレイ・アッシュフォード|生徒会長|フェスティバル企画|charm|花|C
+コードギアス|シャーリー,シャーリー・フェネット|水泳部の少女|水泳|wave|水|C
+コードギアス|リヴァル,リヴァル・カルデモンド|生徒会のムードメーカー|バイク便|dual|風|C
+デスノート|夜神月,ライト|新世界の神|デスノート|warp|闇|A
+デスノート|=L,エル・ローライト|世界一の探偵|推理|notes|星|B
+デスノート|弥海砂,ミサ|第二のキラ|死神の眼|warp|花|B
+デスノート|リューク|死神|デスノート|warp|闇|B
+デスノート|レム|死神|デスノート|warp|闇|B
+デスノート|ニア|Lの後継者|推理|notes|星|B
+デスノート|メロ|Lの後継者候補|行動力と推理|bullets|炎|C
+デスノート|松田桃太,松田|捜査本部の刑事|射撃|bullets|地|C
+デスノート|夜神総一郎|捜査本部長|執念の捜査|notes|地|C
+デスノート|相沢周市,相沢|捜査本部の刑事|捜査|notes|地|C
+デスノート|模木完造,模木|捜査本部の刑事|捜査|notes|地|C
+デスノート|伊出英基,伊出|捜査本部の刑事|捜査|notes|地|C
+デスノート|宇生田広数,宇生田|捜査本部の刑事|捜査|notes|地|C
+デスノート|魅上照,魅上|キラの代行者|デスノート|warp|闇|B
+デスノート|高田清美,高田|キラのスポークスマン|放送|notes|花|C
+デスノート|ワタリ|Lの右腕|サポート|gear|鉄|C
+ジョジョの奇妙な冒険|空条承太郎,承太郎|無敵のスタープラチナ使い|スタープラチナ・ザ・ワールド|warp|星|S
+ジョジョの奇妙な冒険|ジョナサン・ジョースター,ジョナサン|紳士|波紋疾走|holy|光|A
+ジョジョの奇妙な冒険|ジョセフ・ジョースター,ジョセフ|策士|波紋と策謀|notes|光|A
+ジョジョの奇妙な冒険|東方仗助,仗助|クレイジー・ダイヤモンド使い|クレイジー・ダイヤモンド|gravity|花|A
+ジョジョの奇妙な冒険|ジョルノ・ジョバァーナ,ジョルノ|黄金の夢|ゴールド・エクスペリエンス・レクイエム|warp|光|S
+ジョジョの奇妙な冒険|空条徐倫,徐倫|石の海を越える者|ストーン・フリー|dual|水|A
+ジョジョの奇妙な冒険|DIO,ディオ,ディオ・ブランドー|吸血鬼|ザ・ワールド|warp|闇|S
+ジョジョの奇妙な冒険|吉良吉影,吉良|平穏を望む殺人鬼|キラークイーン|flame|闇|A
+ジョジョの奇妙な冒険|ディアボロ|帝王|キング・クリムゾン|warp|闇|S
+ジョジョの奇妙な冒険|エンリコ・プッチ,プッチ,プッチ神父|天国を目指す神父|メイド・イン・ヘブン|warp|光|S
+ジョジョの奇妙な冒険|ブチャラティ,ブローノ・ブチャラティ|覚悟の男|スティッキィ・フィンガーズ|dual|水|A
+ジョジョの奇妙な冒険|カーズ|究極生物|究極生物の能力|warp|光|S
+ジョジョの奇妙な冒険|ワムウ|風の柱の男|神砂嵐|wave|風|A
+ジョジョの奇妙な冒険|エシディシ|炎の柱の男|炎の流法|flame|炎|B
+ジョジョの奇妙な冒険|ポルナレフ,ジャン・ピエール・ポルナレフ|剣士|シルバーチャリオッツ|dual|鉄|B
+ジョジョの奇妙な冒険|花京院典明,花京院|法皇の緑|ハイエロファントグリーン|dual|花|B
+ジョジョの奇妙な冒険|アヴドゥル,モハメド・アヴドゥル|炎の占い師|マジシャンズレッド|flame|炎|B
+ジョジョの奇妙な冒険|イギー|砂の愚者|ザ・フール|gravity|地|C
+ジョジョの奇妙な冒険|億泰,虹村億泰|削り取る男|ザ・ハンド|warp|闇|B
+ジョジョの奇妙な冒険|康一,広瀬康一|エコーズ使い|エコーズACT3|gravity|音|B
+ジョジョの奇妙な冒険|露伴,岸辺露伴|漫画家|ヘブンズドアー|notes|星|B
+ジョジョの奇妙な冒険|トリッシュ,トリッシュ・ウナ|ボスの娘|スパイス・ガール|dual|花|B
+ジョジョの奇妙な冒険|ミスタ,グイード・ミスタ|拳銃使い|セックス・ピストルズ|bullets|鉄|B
+ジョジョの奇妙な冒険|ナランチャ,ナランチャ・ギルガ|航空機の少年|エアロスミス|barrage|風|B
+ジョジョの奇妙な冒険|アバッキオ,レオーネ・アバッキオ|元警官|ムーディー・ブルース|warp|闇|C
+ジョジョの奇妙な冒険|フーゴ,パンナコッタ・フーゴ|紫煙の男|パープル・ヘイズ|warp|闇|A
+ジョジョの奇妙な冒険|エルメェス,エルメェス・コステロ|復讐の女|キッス|dual|花|B
+ジョジョの奇妙な冒険|ウェザー・リポート,ウェザー|天候を操る男|ウェザー・リポート|lightning|雷|A
+ジョジョの奇妙な冒険|アナスイ,ナルシソ・アナスイ|潜行する男|ダイバー・ダウン|dual|水|B
+ジョジョの奇妙な冒険|ジャイロ・ツェペリ,ジャイロ|鉄球の男|鉄球・回転|dual|鉄|A
+ジョジョの奇妙な冒険|ジョニィ・ジョースター,ジョニィ|爪弾の騎手|タスクACT4|warp|星|S
+ジョジョの奇妙な冒険|ヴァレンタイン,ファニー・ヴァレンタイン|大統領|D4C|warp|星|S
+ジョジョの奇妙な冒険|東方定助,定助|4つの睾丸の男|ソフト＆ウェット|wave|水|A
+ジョジョの奇妙な冒険|透龍|厄災の男|ワンダー・オブ・U|warp|闇|S
+HUNTER×HUNTER|ゴン,ゴン＝フリークス|強化系の少年|ジャジャン拳|gravity|光|A
+HUNTER×HUNTER|キルア,キルア＝ゾルディック|暗殺者一族の天才|神速|lightning|雷|A
+HUNTER×HUNTER|クラピカ|緋の眼|エンペラータイム|charm|炎|A
+HUNTER×HUNTER|ヒソカ|変態魔術師|バンジーガム|charm|花|A
+HUNTER×HUNTER|メルエム|蟻の王|光の奔流|barrage|光|S
+HUNTER×HUNTER|ネテロ,アイザック＝ネテロ|最強の老人|百式観音|gravity|光|S
+銀魂|坂田銀時,銀時|白夜叉|洞爺湖|dual|風|A
+銀魂|神楽|夜兎の少女|傘の銃撃|bullets|炎|A
+銀魂|土方十四郎|鬼の副長|マヨネーズ|dual|鉄|B
+銀魂|沖田総悟|ドSの隊長|バズーカ|barrage|炎|B
+NARUTO|うずまきナルト,ナルト|九尾の人柱力|九喇嘛モード|flame|炎|S
+NARUTO|うちはサスケ,サスケ|写輪眼の復讐者|須佐能乎|lightning|雷|S
+NARUTO|はたけカカシ,カカシ|コピー忍者|雷切|lightning|雷|A
+NARUTO|うちはイタチ,イタチ|月読の天才|月読|warp|闇|S
+NARUTO|うちはマダラ,マダラ|伝説のうちは|天碍震星|gravity|闇|S
+NARUTO|千手柱間,柱間|忍の神|真数千手|gravity|花|S
+NARUTO|波風ミナト,ミナト|黄色い閃光|飛雷神の術|warp|光|S
+NARUTO|自来也|伝説の三忍・蛤蟆仙人|仙人モード|wave|水|A
+NARUTO|綱手|伝説の三忍・医療忍者|創造再生|holy|光|A
+NARUTO|大蛇丸|伝説の三忍・蛇|穢土転生|soldiers|闇|A
+NARUTO|我愛羅|砂の守鶴|砂瀑大葬|gravity|地|A
+NARUTO|ロック・リー,リー|努力の天才|八門遁甲|flame|炎|A
+NARUTO|日向ヒナタ,ヒナタ|白眼の姫|柔歩双獅拳|dual|光|B
+NARUTO|春野サクラ,春野|怪力の医療忍者|百豪の術|gravity|花|A
+NARUTO|奈良シカマル,シカマル|IQ200の軍師|影縛りの術|warp|闇|B
+NARUTO|ペイン,長門|神を名乗る者|神羅天征|gravity|闇|S
+NARUTO|トビ,オビト,うちはオビト|仮面の男|神威|warp|闇|S
+NARUTO|大筒木カグヤ,カグヤ|卯の女神|膨張求道玉|gravity|星|SS
+NARUTO|うずまきボルト,ボルト|新時代の忍|螺旋丸|wave|風|A
+NARUTO|うちはサラダ,サラダ|写輪眼の少女|千鳥|lightning|雷|B
+転生したらスライムだった件|リムル,リムル・テンペスト|魔王・捕食者|暴食之王|warp|水|SS
+転生したらスライムだった件|ヴェルドラ|暴風竜|暴風の咆哮|wave|風|S
+転生したらスライムだった件|ミリム|破壊の暴君|竜星爆炎覇|flame|炎|S
+転生したらスライムだった件|ディアブロ|原初の黒|終末之王|warp|闇|S
+転生したらスライムだった件|シオン|魔王の秘書|剛力丸|dual|闇|A
+転生したらスライムだった件|シュナ|巫女姫|神之怒|holy|炎|A
+転生したらスライムだった件|ベニマル|紅丸の剣士|黒炎獄|flame|炎|A
+転生したらスライムだった件|ソウエイ|闇の諜報員|粘鋼糸|dual|闇|A
+転生したらスライムだった件|ランガ|嵐牙狼|黒雷嵐|lightning|雷|A
+転生したらスライムだった件|ゴブタ|影の実力者（自称）|影移動|warp|闇|C
+転生したらスライムだった件|ヒナタ・サカグチ,サカグチ|聖騎士団長|崩魔霊子斬|holy|光|A
+転生したらスライムだった件|ルミナス|夜魔の女王|神聖魔法|holy|闇|S
+転生したらスライムだった件|ギィ,ギィ・クリムゾン|原初の赤|傲慢之王|flame|炎|S
+転生したらスライムだった件|ヴェルザード|白氷竜|絶対零度|ice|氷|S
+転生したらスライムだった件|クロエ|勇者|無限牢獄|warp|星|S
+転生したらスライムだった件|ユウキ|自由組合総帥|能力封殺|warp|闇|A
+呪術廻戦|五条悟,五条|最強の呪術師|無量空処|warp|星|SS
+呪術廻戦|両面宿儺,宿儺|呪いの王|伏魔御廚子|dual|闇|SS
+呪術廻戦|虎杖悠仁,虎杖|宿儺の器|黒閃|gravity|炎|A
+呪術廻戦|伏黒恵,伏黒|十種影法術|魔虚羅|warp|闇|A
+呪術廻戦|釘崎野薔薇,釘崎|芻霊呪法|共鳴り|bullets|鉄|B
+呪術廻戦|乙骨憂太,乙骨|特級呪術師|純愛砲|barrage|光|S
+呪術廻戦|夏油傑,夏油|呪霊操術|極ノ番・うずまき|warp|闇|S
+呪術廻戦|七海建人,七海|サラリーマン呪術師|十劃呪法|dual|地|B
+呪術廻戦|禪院真希,真希|天与呪縛|釈魂刀|dual|鉄|A
+呪術廻戦|狗巻棘,狗巻|呪言師|呪言|notes|音|B
+呪術廻戦|パンダ|突然変異呪骸|ゴリラモード|gravity|地|B
+呪術廻戦|東堂葵,東堂|不義遊戯|不義遊戯|warp|地|A
+呪術廻戦|冥冥|金にうるさい呪術師|神風|barrage|闇|A
+呪術廻戦|伏黒甚爾,甚爾|術師殺し|天逆鉾|dual|闇|S
+呪術廻戦|脹相|九相図の長男|赤血操術・穿血|bullets|炎|A
+呪術廻戦|真人|人の呪い|無為転変|warp|闇|A
+呪術廻戦|漏瑚|火の呪霊|蓋棺鉄囲山|flame|炎|A
+呪術廻戦|花御|森の呪霊|朶頤光海|petals|花|A
+呪術廻戦|秤金次,秤|私鉄純愛列車|坐殺博徒|charm|星|A
+呪術廻戦|鹿紫雲一,鹿紫雲|雷の化身|幻獣琥珀|lightning|雷|S
+呪術廻戦|日車寛見,日車|弁護士呪術師|誅伏賜死|gravity|地|A
+呪術廻戦|高羽史彦,高羽|お笑い呪術師|超人|charm|光|A
+呪術廻戦|九十九由基,九十九|特級呪術師|星の怒り|gravity|星|S
+呪術廻戦|裏梅|宿儺の従者|霜凪|ice|氷|A
+呪術廻戦|羂索|千年を生きる術師|反重力機構|gravity|闇|S
+鬼滅の刃|竈門炭治郎,炭治郎|日の呼吸の剣士|ヒノカミ神楽|flame|炎|A
+鬼滅の刃|竈門禰豆子,禰豆子|太陽を克服した鬼|爆血|flame|炎|A
+鬼滅の刃|我妻善逸,善逸|雷の呼吸|霹靂一閃|lightning|雷|A
+鬼滅の刃|嘴平伊之助,伊之助|獣の呼吸|狂い裂き|dual|風|B
+鬼滅の刃|冨岡義勇,義勇|水柱|凪|wave|水|A
+鬼滅の刃|煉獄杏寿郎,煉獄|炎柱|煉獄|flame|炎|A
+鬼滅の刃|胡蝶しのぶ,しのぶ|蟲柱|蜈蚣ノ舞・百足蛇腹|petals|花|B
+鬼滅の刃|宇髄天元,天元|音柱|譜面|notes|音|A
+鬼滅の刃|時透無一郎,無一郎|霞柱|朧|warp|風|A
+鬼滅の刃|甘露寺蜜璃,蜜璃|恋柱|猫足恋風|petals|花|B
+鬼滅の刃|伊黒小芭内,伊黒|蛇柱|蜿蜿長蛇|dual|闇|B
+鬼滅の刃|不死川実弥,実弥|風柱|塵旋風・削ぎ|dual|風|A
+鬼滅の刃|悲鳴嶼行冥,悲鳴嶼,行冥|最強の柱|岩の呼吸|gravity|地|S
+鬼滅の刃|鬼舞辻無惨,無惨|鬼の始祖|衝撃波|gravity|闇|S
+鬼滅の刃|猗窩座|上弦の参|破壊殺・滅式|gravity|氷|A
+鬼滅の刃|童磨|上弦の弐|霧氷・睡蓮菩薩|ice|氷|A
+鬼滅の刃|黒死牟|上弦の壱|月の呼吸|dual|闇|S
+鬼滅の刃|半天狗|上弦の肆|憎珀天|lightning|雷|A
+鬼滅の刃|玉壺|上弦の伍|血鬼術・陣殺魚鱗|wave|水|B
+鬼滅の刃|堕姫|上弦の陸|帯斬り|dual|花|B
+鬼滅の刃|妓夫太郎|上弦の陸|円斬旋回・飛び血鎌|dual|闇|A
+鬼滅の刃|累|下弦の伍|刻糸牢|dual|闇|B
+鬼滅の刃|魘夢|下弦の壱|強制昏倒催眠の囁き|charm|闇|B
+機動戦士ガンダム|アムロ・レイ,アムロ|白い悪魔|νガンダム|barrage|光|S
+機動戦士ガンダム|シャア・アズナブル,シャア|赤い彗星|サザビー|bullets|炎|S
+機動戦士ガンダム|カミーユ・ビダン,カミーユ|ニュータイプ|Zガンダム|barrage|星|A
+機動戦士ガンダム|ジュドー・アーシタ,ジュドー|ダブルのニュータイプ|ZZガンダム|barrage|光|A
+機動戦士ガンダム|バナージ・リンクス,バナージ|可能性の獣|ユニコーンガンダム覚醒|holy|光|S
+機動戦士ガンダム|キラ・ヤマト,キラ|最強のコーディネーター|ストライクフリーダム|barrage|光|S
+機動戦士ガンダム|アスラン・ザラ,アスラン|正義の騎士|インフィニットジャスティス|dual|炎|A
+機動戦士ガンダム|シン・アスカ,シン|運命の少年|デスティニーガンダム|dual|闇|A
+機動戦士ガンダム|刹那・F・セイエイ,刹那|ガンダムそのもの|ダブルオークアンタ|warp|星|S
+機動戦士ガンダム|ヒイロ・ユイ,ヒイロ|完璧な兵士|ウイングゼロ|barrage|光|A
+機動戦士ガンダム|ドモン・カッシュ,ドモン|キング・オブ・ハート|ゴッドガンダム|flame|炎|A
+機動戦士ガンダム|ガロード・ラン,ガロード|ジャンク屋の少年|ガンダムダブルエックス|barrage|星|A
+機動戦士ガンダム|ロラン・セアック,ロラン|月から来た少年|ターンエーガンダム|warp|星|S
+機動戦士ガンダム|スレッタ・マーキュリー,スレッタ|水星の魔女|エアリアル改修型|barrage|星|A
+機動戦士ガンダム|ミオリネ|花嫁|エアリアル|gear|花|B
+機動戦士ガンダム|ララァ,ララァ・スン|ニュータイプの少女|エルメス|barrage|星|A
+機動戦士ガンダム|セイラ・マス,セイラ|アルテイシア|ガンダム|bullets|光|B
+機動戦士ガンダム|ブライト・ノア,ブライト|ホワイトベース艦長|メガ粒子砲|soldiers|鉄|B
+機動戦士ガンダム|ランバ・ラル|青い巨星|グフ|dual|地|B
+機動戦士ガンダム|ドズル・ザビ,ドズル|ビグ・ザムの男|ビグ・ザム|barrage|地|A
+機動戦士ガンダム|ギレン・ザビ,ギレン|ジオン総帥|演説|soldiers|闇|B
+機動戦士ガンダム|ハマーン・カーン,ハマーン|アクシズの女王|キュベレイ|barrage|星|S
+機動戦士ガンダム|フル・フロンタル|赤い彗星の再来|シナンジュ|bullets|炎|A
+機動戦士ガンダム|クルーゼ,ラウ・ル・クルーゼ|仮面の男|プロヴィデンスガンダム|barrage|闇|A
+機動戦士ガンダム|レイ・ザ・バレル,レイ|クルーゼの影|レジェンドガンダム|barrage|星|A
+BLEACH|黒崎一護,一護|死神代行|天鎖斬月|dual|闇|S
+BLEACH|朽木ルキア,ルキア|氷の死神|白霞罸|ice|氷|A
+BLEACH|阿散井恋次,恋次|赤い副隊長|双王蛇尾丸|dual|炎|A
+BLEACH|朽木白哉,白哉|六番隊隊長|千本桜景厳|petals|花|S
+BLEACH|日番谷冬獅郎,日番谷|天才少年隊長|大紅蓮氷輪丸|ice|氷|S
+BLEACH|更木剣八,剣八|戦闘狂|野晒|dual|闇|S
+BLEACH|山本元柳斎重國,山本元柳斎,元柳斎|総隊長|残火の太刀|flame|炎|S
+BLEACH|藍染惣右介,藍染|完全催眠の男|鏡花水月|charm|闇|S
+BLEACH|浦原喜助,浦原|天才科学者|観音開紅姫改メ|gear|光|A
+BLEACH|京楽春水,京楽|総隊長・遊び人|花天狂骨枯松心中|warp|闇|S
+BLEACH|浮竹十四郎,浮竹|十三番隊隊長|双魚理|wave|水|A
+BLEACH|卯ノ花烈,卯ノ花|初代剣八|皆尽|dual|闇|S
+BLEACH|涅マユリ,マユリ|マッドサイエンティスト|金色疋殺地蔵|gear|花|A
+BLEACH|砕蜂|二番隊隊長|雀蜂雷公鞭|barrage|雷|A
+BLEACH|狛村左陣,狛村|人狼の隊長|黒縄天譴明王|gravity|地|A
+BLEACH|東仙要,東仙|正義の盲目|清虫終式・閻魔蟋蟀|warp|闇|A
+BLEACH|市丸ギン,ギン|蛇のような男|神殺槍|bullets|闇|A
+BLEACH|平子真子,平子|逆さまの世界|逆様邪八宝塞|warp|星|A
+BLEACH|六車拳西,拳西|風の隊長|鉄拳断風|dual|風|B
+BLEACH|鳳橋楼十郎,ローズ|音楽家|金沙羅舞踏団|notes|音|B
+BLEACH|愛川羅武,ラヴ|天狗丸の使い手|天狗丸|gravity|炎|B
+BLEACH|矢胴丸リサ,リサ|仮面の軍勢|鉄漿蜻蛉|dual|鉄|B
+BLEACH|有昭田鉢玄,鉢玄|鬼道の達人|鬼道結界|holy|星|B
+BLEACH|猿柿ひより,ひより|暴れん坊|虚化|dual|闇|B
+BLEACH|久南白,白|蹴撃の天才|虚化蹴撃|dual|風|B
+BLEACH|石田雨竜,雨竜|滅却師|聖隷|bullets|光|A
+BLEACH|茶渡泰虎,チャド|巨人の右腕|巨人の一撃|gravity|地|B
+BLEACH|井上織姫,織姫|事象の拒絶|双天帰盾|holy|光|A
+BLEACH|ユーハバッハ|滅却師の王|全知全能|warp|闇|SS
+BLEACH|石田竜弦,竜弦|最後の滅却師|神聖滅矢|bullets|光|A
+BLEACH|黒崎一心,一心|元十番隊隊長|月牙天衝|dual|炎|A
+BLEACH|志波一心|志波家の男|月牙天衝|dual|炎|A
+BLEACH|グリムジョー|破壊の十刃|豹王|dual|風|A
+BLEACH|ウルキオラ|虚無の十刃|黒翼大魔|gravity|闇|A
+BLEACH|スターク|孤独の十刃|群狼|bullets|闇|A
+BLEACH|バラガン|老いの王|髑髏大帝|gravity|闇|S
+BLEACH|ハリベル|犠牲の十刃|皇鮫后|wave|水|A
+BLEACH|ノイトラ|絶望の十刃|聖哭螳螂|dual|鉄|B
+BLEACH|ザエルアポロ|狂気の科学者|邪淫妃|gear|花|B
+BLEACH|ゾマリ|陶酔の十刃|呪眼僧伽|charm|星|B
+BLEACH|アーロニーロ|喰い荒らす十刃|喰虚|warp|闇|B
+BLEACH|ヤミー|怒りの十刃|憤獣|gravity|地|A
+ONE PIECE|モンキー・D・ルフィ,ルフィ|海賊王を目指す男|ギア5|gravity|光|S
+ONE PIECE|ロロノア・ゾロ,ゾロ|三刀流の剣士|三千世界|dual|風|S
+ONE PIECE|ナミ|天候を操る航海士|ゼウス|lightning|雷|B
+ONE PIECE|ウソップ|狙撃の王様|必殺・緑星|bullets|花|B
+ONE PIECE|サンジ,ヴィンスモーク・サンジ|黒足のコック|魔神風脚|flame|炎|A
+ONE PIECE|チョッパー,トニートニー・チョッパー|トナカイの船医|モンスターポイント|gravity|地|B
+ONE PIECE|ニコ・ロビン,ロビン|悪魔の子|デモニオ・フルール|petals|闇|A
+ONE PIECE|フランキー,カティ・フラム|サイボーグ船大工|フランキー将軍|gear|鉄|B
+ONE PIECE|ブルック|黄泉の音楽家|黄泉の冷気|ice|氷|B
+ONE PIECE|ジンベエ|海侠|魚人空手|wave|水|A
+ONE PIECE|ポートガス・D・エース,エース|火拳のエース|大炎戒・炎帝|flame|炎|A
+ONE PIECE|サボ|革命軍参謀総長|火拳|flame|炎|A
+ONE PIECE|モンキー・D・ガープ,ガープ|海軍の英雄|ギャラクシーインパクト|gravity|地|S
+ONE PIECE|モンキー・D・ドラゴン,ドラゴン|革命家|嵐の風|wave|風|S
+ONE PIECE|シャンクス|赤髪の四皇|神避|dual|炎|S
+ONE PIECE|ミホーク,ジュラキュール・ミホーク|世界最強の剣士|黒刀・夜|dual|闇|S
+ONE PIECE|黒ひげ,マーシャル・D・ティーチ,ティーチ|闇と地震の四皇|グラグラの実|gravity|闇|S
+ONE PIECE|白ひげ,エドワード・ニューゲート,ニューゲート|世界最強の男|グラグラの実|gravity|地|S
+ONE PIECE|ゴール・D・ロジャー,ロジャー|海賊王|神避|dual|光|S
+ONE PIECE|カイドウ|最強生物|火龍大炬|flame|炎|S
+ONE PIECE|ビッグ・マム,シャーロット・リンリン|四皇|マザーズ・ラッシュ|lightning|雷|S
+ONE PIECE|ロブ・ルッチ,ルッチ|CP0の殺し屋|六王銃|dual|闇|A
+ONE PIECE|クロコダイル|砂の王|グラウンドデス|gravity|地|A
+ONE PIECE|ドフラミンゴ|天夜叉|鳥カゴ|dual|花|A
+ONE PIECE|カタクリ|未来を見る男|斬・切餅|gravity|花|A
+ONE PIECE|炎災のキング|炎災|火龍皇|flame|炎|A
+ONE PIECE|クイーン|疫災|ブラキオボム|barrage|鉄|B
+ONE PIECE|ジャック|旱害|マンモスの突進|gravity|地|B
+ONE PIECE|ヤマト|おでんを名乗る者|雷鳴八卦|lightning|雷|A
+ONE PIECE|トラファルガー・ロー,ロー|死の外科医|オペオペの実・ROOM|warp|星|A
+ONE PIECE|ユースタス・キッド,キッド|磁気の船長|磁気魔人|gravity|鉄|A
+ONE PIECE|ボア・ハンコック,ハンコック|海賊女帝|メロメロ甘風|charm|花|A
+ONE PIECE|バギー|千両道化|バラバラフェスティバル|dual|花|B
+ONE PIECE|スモーカー|白猟のスモーカー|ホワイトブロー|wave|風|B
+ONE PIECE|青キジ,クザン|氷の大将|氷河時代|ice|氷|S
+ONE PIECE|赤犬,サカズキ|マグマの大将|冥狗|flame|炎|S
+ONE PIECE|黄猿,ボルサリーノ|光の大将|八尺瓊勾玉|barrage|光|S
+ONE PIECE|藤虎,イッショウ|重力の大将|重力刀・猛虎|gravity|地|S
+ONE PIECE|緑牛,アラマキ|森の大将|禁憎森々|petals|花|S
+ONE PIECE|センゴク|仏のセンゴク|衝撃波|holy|光|A
+ONE PIECE|レイリー,シルバーズ・レイリー|冥王|覇王色の覇気|gravity|闇|S
+ONE PIECE|エネル|空島の神|雷神|lightning|雷|A
+ONE PIECE|ゲッコー・モリア,モリア|影の支配者|影革命|warp|闇|B
+ONE PIECE|ペローナ|ゴーストプリンセス|ネガティブホロウ|charm|闇|B
+ONE PIECE|バーソロミュー・くま,くま|暴君|熊の衝撃|gravity|地|A
+ONE PIECE|イワンコフ,エンポリオ・イワンコフ|ニューカマー女王|デスウインク|charm|花|B
+ONE PIECE|マルコ|不死鳥|鳳凰印|flame|炎|A
+ONE PIECE|ジョズ|ダイヤモンド|ブリリアントパンク|gravity|鉄|B
+ONE PIECE|ビスタ|花剣|花剣の舞|petals|花|B
+ONE PIECE|イゾウ|残雪の侍|弾斬丸|bullets|鉄|B
+ONE PIECE|ヤソップ|狙撃手|見聞色の狙撃|bullets|風|B
+ONE PIECE|ベックマン,ベン・ベックマン|赤髪海賊団副船長|銃撃|bullets|鉄|A
+ONE PIECE|ラッキー・ルウ|赤髪海賊団幹部|肉弾戦車|gravity|地|B
+ONE PIECE|イム様,イム|世界の王|マザーフレイム|barrage|闇|SS
+ONE PIECE|五老星|世界政府最高権力|五老星の変身|soldiers|闇|S`.trim().split("\n");
+const ANIME_TIER_FLOOR={SS:93,S:87,A:80,B:73,C:66};
+const ANIME=ANIME_RAW.map(row=>{
+  const p=row.split("|");
+  return {series:p[0],aliases:p[1].split(","),epithet:p[2],skill:p[3],effect:p[4],element:p[5],tier:p[6]};
+});
+/* 特殊判定は完全一致のみ。部分一致では発動しない。
+   例）「ジャック・ザ・リッパー」はONE PIECEの「ジャック」にはならない。
+   正規化するのは空白・中黒・ハイフンの有無、ひらがな/カタカナ、全角/半角、大文字/小文字だけ。 */
+function canonicalName(s){
+  return toKatakana(String(s).normalize("NFKC").trim())
+    .replace(/[\s　・･·=＝\-‐‑‒–—―−]/g,"")
+    .toLowerCase();
+}
+function matchAnime(name){
+  const target=canonicalName(name);
+  if(!target)return null;
+  for(const a of ANIME){
+    for(const alias of a.aliases){
+      if(canonicalName(alias)===target)return a;
+    }
+  }
+  return null;
+}
+function matchHistory(name){
+  const target=canonicalName(name);
+  if(!target)return null;
+  for(const h of HISTORY){
+    // 別名に加えて正式な表示名（例：ジャンヌ・ダルク、ロビン・フッド）でも完全一致させる
+    for(const alias of h.aliases.concat(h.display)){
+      if(canonicalName(alias)===target)return h;
+    }
+  }
+  return null;
+}
+
+/* ================= elements / abilities ================= */
+const ELEMENTS={
+  "炎":{color:"#ff5a3d",ability:"紅蓮爆炎斬",effect:"flame",desc:"燃え盛る炎を纏った一撃が、敵を焼き尽くす"},
+  "水":{color:"#25a6ff",ability:"蒼流大渦",effect:"wave",desc:"巨大な渦が敵を飲み込み、押し流す"},
+  "雷":{color:"#ffd400",ability:"雷霆一閃",effect:"lightning",desc:"雷を落とす一閃が、敵を貫く"},
+  "風":{color:"#5effc3",ability:"疾風連斬",effect:"dual",desc:"風より速い連斬が、敵を切り刻む"},
+  "地":{color:"#d9a05b",ability:"大地崩壊",effect:"gravity",desc:"大地を砕く重圧が、敵を押し潰す"},
+  "光":{color:"#ffe97a",ability:"聖光裁き",effect:"holy",desc:"聖なる光が降り注ぎ、敵を浄化する"},
+  "闇":{color:"#9b5cff",ability:"深淵解放",effect:"warp",desc:"深淵の闇が開き、敵を引きずり込む"},
+  "花":{color:"#ff7ab8",ability:"花嵐舞踏",effect:"petals",desc:"花びらの嵐が舞い、敵を切り裂く"},
+  "氷":{color:"#9be8ff",ability:"絶対零度",effect:"ice",desc:"全てを凍らせる冷気が、敵を砕く"},
+  "鉄":{color:"#cfd6ff",ability:"鋼鉄重撃",effect:"gear",desc:"鋼鉄の重さで叩き潰す一撃"},
+  "音":{color:"#b7a6ff",ability:"共鳴波",effect:"notes",desc:"響き渡る音波が、敵の内側から震わせる"},
+  "星":{color:"#8ab8ff",ability:"流星落とし",effect:"barrage",desc:"流星が降り注ぎ、敵を爆撃する"}
+};
+const RARITIES=[
+  {min:88,code:"UR",label:"ULTRA RARE",color:"#ff5ad2"},
+  {min:78,code:"SSR",label:"SUPER SUPER RARE",color:"#ffd400"},
+  {min:68,code:"SR",label:"SUPER RARE",color:"#9b5cff"},
+  {min:56,code:"R",label:"RARE",color:"#25a6ff"},
+  {min:0, code:"N",label:"NORMAL",color:"#a7abd0"}
+];
+const STAT_DEFS=[
+  {key:"hp",label:"体力",color:"#37e05c"},
+  {key:"atk",label:"攻撃",color:"#ff5a3d"},
+  {key:"def",label:"防御",color:"#25a6ff"},
+  {key:"spd",label:"速度",color:"#5effc3"},
+  {key:"luk",label:"運命",color:"#ffd400"}
+];
+const TRAITS={hp:"最後まで立っている粘り強さ",atk:"一撃に全てを賭ける破壊力",def:"何が来ても崩れない鉄壁の構え",spd:"目にも止まらぬ速さ",luk:"運命に愛され奇跡を呼び込む力"};
+const WEAKS={hp:"長期戦になると息切れしがち",atk:"決定力に欠け、じわじわ削るタイプ",def:"一発の重い攻撃に弱い",spd:"速い相手には後手に回りやすい",luk:"肝心な場面で運に見放されることも"};
+
+/* ================= enemies ================= */
+const ZONES=[
+  {name:"はじまりの草原",cls:""},
+  {name:"霧の森",cls:"zone2"},
+  {name:"炎の渓谷",cls:"zone3"},
+  {name:"氷結神殿",cls:"zone4"},
+  {name:"天空城",cls:"zone5"},
+  {name:"魔王城",cls:"zone6"}
+];
+const ENEMIES=[
+  ["ぷるぷるスライム","blob","#5eff8a"],["牙狼","beast","#9aa7c7"],["ゴブリン斥候","humanoid","#7ac74f"],["石ゴーレム","golem","#8d94ad"],["草原の主・角獣","beast","#ffb03d"],
+  ["霧カラス","bird","#6d7bb8"],["苔むした巨人","golem","#4f9e6e"],["毒花マンドラ","flower","#c74fd6"],["森の騎士","knight","#3fbf8f"],["古樹の守護者","golem","#2e7d4f"],
+  ["火蜥蜴サラマンダー","beast","#ff7a3d"],["溶岩亀","turtle","#d64f2e"],["炎の魔術師","mage","#ff5a3d"],["黒鉄騎士","knight","#4a4f6e"],["紅蓮竜","dragon","#ff3355"],
+  ["氷狼フェンリル","beast","#9be8ff"],["雪の精霊","mage","#cfe9ff"],["氷像ガーディアン","golem","#7fc7e8"],["霜の弓兵","humanoid","#5a9ec7"],["氷結の女王","mage","#b7e6ff"],
+  ["嵐鷹","bird","#ffd45e"],["雷の番人","knight","#ffe97a"],["空賊船長","humanoid","#c78a4f"],["星屑の騎士","knight","#8ab8ff"],["天空竜","dragon","#5a8aff"],
+  ["闇の騎士","knight","#5a3aa8"],["骨の将軍","knight","#e8e4d8"],["混沌の魔術師","mage","#9b5cff"],["魔王の右腕","demon","#c72e5a"],["魔王ゼノヴァール","demon","#ff3355"]
+];
+function enemyFor(stage,total){
+  const D=total||stage;
+  if(total&&stage>=D){
+    const cleared=D-1;
+    const name=cleared>=2000?"真・終焉神アビス":cleared>=800?"終焉の魔神アビス":
+      cleared>=300?"魔神アビス":cleared>=150?"大魔王ゼノヴァール":"魔王ゼノヴァール";
+    return {name,type:"demon",color:"#ff5ad2",zone:ZONES[5],boss:true,final:true};
+  }
+  const zoneIdx=clamp(Math.floor((stage-1)/Math.max(1,D-1)*6),0,5);
+  const e=ENEMIES[zoneIdx*5+(hashStr("enemy:"+stage)%(zoneIdx===5?4:5))];
+  const prefix=stage>=2000?"神話級・":stage>=800?"伝説級・":stage>=300?"上位・":stage>=150?"強化・":"";
+  return {name:prefix+e[0]+" Lv."+stage,type:e[1],color:e[2],zone:ZONES[zoneIdx],
+    boss:stage%100===0||stage>=D-3};
+}
+
+/* ================= SVG figures ================= */
+function heroSVG(color){
+  return `<svg viewBox="0 0 150 190" aria-hidden="true">
+    <path d="M75 18 L118 150 L96 168 L75 96 L54 168 L32 150 Z" fill="${color}" opacity="0.92"/>
+    <path d="M75 10 a26 26 0 1 1 -0.01 0" fill="#141838"/>
+    <path d="M49 34 Q75 8 101 34 L96 58 Q75 44 54 58 Z" fill="${color}"/>
+    <circle cx="65" cy="38" r="4" fill="#fff"/><circle cx="85" cy="38" r="4" fill="#fff"/>
+    <path d="M58 74 L92 74 L86 132 L64 132 Z" fill="#1c2050"/>
+    <path d="M58 74 L92 74 L90 88 L60 88 Z" fill="#ffd400"/>
+    <path d="M92 84 L138 30 L146 38 L104 98 Z" fill="#e8ecff"/>
+    <path d="M88 92 L104 76 L112 84 L96 100 Z" fill="#8a5a2b"/>
+    <path d="M64 132 L58 172 L72 172 L74 138 Z" fill="#141838"/>
+    <path d="M86 132 L94 172 L80 172 L77 138 Z" fill="#141838"/>
+  </svg>`;
+}
+function enemySVG(type,color){
+  const eye=`<circle cx="62" cy="78" r="6" fill="#fff"/><circle cx="92" cy="78" r="6" fill="#fff"/><circle cx="62" cy="78" r="3" fill="#12060e"/><circle cx="92" cy="78" r="3" fill="#12060e"/>`;
+  const bodies={
+    blob:`<path d="M20 160 Q14 70 77 58 Q140 70 134 160 Q77 176 20 160Z" fill="${color}"/>${eye}<path d="M58 112 Q77 126 96 112" stroke="#12060e" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    beast:`<path d="M28 150 L40 84 L62 58 L92 58 L114 84 L126 150 L104 150 L96 116 L58 116 L50 150Z" fill="${color}"/><path d="M44 62 L34 28 L62 48Z" fill="${color}"/><path d="M110 62 L120 28 L92 48Z" fill="${color}"/>${eye}<path d="M58 104 L66 122 L74 104 L82 122 L90 104 L96 118" stroke="#fff" stroke-width="5" fill="none"/>`,
+    humanoid:`<circle cx="77" cy="44" r="26" fill="${color}"/><path d="M50 74 L104 74 L112 150 L92 150 L82 108 L72 108 L62 150 L42 150Z" fill="${color}"/><path d="M104 84 L140 52 L148 62 L114 102Z" fill="#e8ecff"/>${eye.replaceAll("78","44")}`,
+    golem:`<path d="M38 58 L116 58 L128 150 L96 150 L88 108 L66 108 L58 150 L26 150Z" fill="${color}"/><rect x="52" y="22" width="50" height="40" rx="8" fill="${color}"/><circle cx="66" cy="42" r="5" fill="#ffd400"/><circle cx="88" cy="42" r="5" fill="#ffd400"/><path d="M26 70 L6 128 L30 136 L42 88Z" fill="${color}"/><path d="M128 70 L148 128 L124 136 L112 88Z" fill="${color}"/>`,
+    bird:`<path d="M77 44 Q122 60 116 116 Q104 158 77 164 Q50 158 38 116 Q32 60 77 44Z" fill="${color}"/><path d="M40 84 L4 58 L22 118Z" fill="${color}"/><path d="M114 84 L150 58 L132 118Z" fill="${color}"/><path d="M64 82 L90 82 L77 104Z" fill="#ffb03d"/><circle cx="62" cy="66" r="6" fill="#fff"/><circle cx="92" cy="66" r="6" fill="#fff"/>`,
+    flower:`<g fill="${color}"><ellipse cx="77" cy="30" rx="17" ry="28"/><ellipse cx="40" cy="52" rx="17" ry="28" transform="rotate(-50 40 52)"/><ellipse cx="114" cy="52" rx="17" ry="28" transform="rotate(50 114 52)"/><ellipse cx="48" cy="92" rx="17" ry="28" transform="rotate(-110 48 92)"/><ellipse cx="106" cy="92" rx="17" ry="28" transform="rotate(110 106 92)"/></g><circle cx="77" cy="66" r="27" fill="#ffd400"/><path d="M70 92 L66 162 L88 162 L84 92Z" fill="#2e7d4f"/><circle cx="68" cy="62" r="4" fill="#12060e"/><circle cx="86" cy="62" r="4" fill="#12060e"/><path d="M64 78 Q77 88 90 78" stroke="#12060e" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    knight:`<path d="M52 26 L102 26 L106 74 L48 74Z" fill="${color}"/><rect x="58" y="46" width="38" height="9" rx="4" fill="#12060e"/><path d="M77 6 L88 28 L66 28Z" fill="#ff3355"/><path d="M44 82 L110 82 L118 158 L92 158 L82 116 L72 116 L62 158 L36 158Z" fill="${color}"/><path d="M110 92 L146 44 L154 54 L122 108Z" fill="#e8ecff"/><path d="M30 88 L52 88 L48 138 L28 124Z" fill="${color}" stroke="#ffd400" stroke-width="4"/>`,
+    mage:`<path d="M77 8 L112 74 L42 74Z" fill="${color}"/><ellipse cx="77" cy="76" rx="46" ry="10" fill="${color}"/><circle cx="77" cy="92" r="20" fill="#2a1c44"/><circle cx="70" cy="90" r="3.5" fill="#ffd400"/><circle cx="84" cy="90" r="3.5" fill="#ffd400"/><path d="M52 112 L102 112 L118 168 L36 168Z" fill="${color}"/><path d="M112 78 L126 168" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="68" r="13" fill="#ffd400"/>`,
+    dragon:`<path d="M40 90 Q20 30 66 44 Q58 74 76 88Z" fill="${color}" opacity="0.75"/><path d="M114 90 Q134 30 88 44 Q96 74 78 88Z" fill="${color}" opacity="0.75"/><path d="M48 78 Q77 52 106 78 L116 152 L92 152 L84 118 L70 118 L62 152 L38 152Z" fill="${color}"/><path d="M56 58 L44 30 L70 46Z" fill="#ffd400"/><path d="M98 58 L110 30 L84 46Z" fill="#ffd400"/>${eye}<path d="M60 106 L68 124 L76 106 L84 124 L92 106" stroke="#fff" stroke-width="5" fill="none"/>`,
+    turtle:`<path d="M16 138 Q20 74 77 70 Q134 74 138 138 Q77 156 16 138Z" fill="${color}"/><path d="M44 96 L77 82 L110 96 L100 128 L54 128Z" fill="rgba(0,0,0,.25)"/><circle cx="128" cy="92" r="19" fill="${color}"/><circle cx="134" cy="88" r="4" fill="#fff"/><path d="M34 146 L30 164 L54 164 L56 148Z" fill="${color}"/><path d="M98 148 L100 164 L124 164 L120 146Z" fill="${color}"/>`,
+    demon:`<path d="M42 52 Q16 30 26 4 Q52 22 58 44Z" fill="#ffd400"/><path d="M112 52 Q138 30 128 4 Q102 22 96 44Z" fill="#ffd400"/><circle cx="77" cy="62" r="34" fill="${color}"/><circle cx="64" cy="60" r="6" fill="#ffd400"/><circle cx="90" cy="60" r="6" fill="#ffd400"/><path d="M58 82 L66 100 L74 82 L82 100 L90 82 L96 96" stroke="#fff" stroke-width="5" fill="none"/><path d="M38 104 L116 104 L128 168 L94 168 L84 128 L70 128 L60 168 L26 168Z" fill="${color}"/><path d="M38 110 L4 74 Q30 70 44 92Z" fill="${color}" opacity="0.8"/><path d="M116 110 L150 74 Q124 70 110 92Z" fill="${color}" opacity="0.8"/>`
+  };
+  return `<svg viewBox="0 0 154 180" aria-hidden="true">${bodies[type]||bodies.blob}</svg>`;
+}
+
+/* ================= name analysis ================= */
+function toKatakana(s){return s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60))}
+function normalizeName(raw){return raw.trim().replace(/\s+/g," ")}
+function compactName(name){return name.replace(/[\s　]/g,"")}
+
+const KANA_ROWS=[
+  {chars:"アイウエオ",label:"開いた母音",vibe:"明るくまっすぐな響き",element:"光",bias:{luk:6,hp:4},epithet:"まっすぐな光"},
+  {chars:"カキクケコガギグゲゴ",label:"鋭いカ行",vibe:"刃物のような鋭い響き",element:"鉄",bias:{atk:8,spd:4},epithet:"鋭刃の響き"},
+  {chars:"サシスセソザジズゼゾ",label:"疾走のサ行",vibe:"風を切るような速い響き",element:"風",bias:{spd:9,atk:4},epithet:"疾走する風"},
+  {chars:"タチツテトダヂヅデド",label:"力強いタ行",vibe:"地を踏みしめる力強い響き",element:"地",bias:{hp:8,def:6},epithet:"大地を踏む者"},
+  {chars:"ナニヌネノ",label:"柔らかなナ行",vibe:"包み込むような柔らかい響き",element:"水",bias:{def:7,luk:5},epithet:"静かな水面"},
+  {chars:"ハヒフヘホバビブベボパピプペポ",label:"軽やかなハ行",vibe:"空へ抜ける軽やかな響き",element:"風",bias:{spd:7,luk:6},epithet:"空へ抜ける風"},
+  {chars:"マミムメモ",label:"温かなマ行",vibe:"温かく包み込む響き",element:"花",bias:{hp:7,luk:6},epithet:"温かな陽だまり"},
+  {chars:"ヤユヨ",label:"自由なヤ行",vibe:"どこへでも行ける自由な響き",element:"星",bias:{luk:8,spd:5},epithet:"自由な星"},
+  {chars:"ラリルレロ",label:"流れるラ行",vibe:"水のように流れる響き",element:"水",bias:{spd:7,atk:5},epithet:"流れる水流"},
+  {chars:"ワヲン",label:"深いワ行",vibe:"深く響く余韻のある響き",element:"闇",bias:{def:7,atk:6},epithet:"深淵の余韻"}
+];
+
+function analyzeName(rawName){
+  const name=normalizeName(rawName);
+  const compact=compactName(name);
+  const rng=mulberry(hashStr("name-battle:"+compact));
+  const kata=toKatakana(compact);
+  const lower=compact.toLowerCase();
+
+  // アニメ・歴史人物の特殊判定は完全一致のみ（部分一致では発動しない）。
+  // 両方に完全一致する名（例：ロビン）はアニメ特殊判定を優先し、歴史の影は重ねない。
+  const anime=matchAnime(name);
+  const history=anime?null:matchHistory(name);
+
+  // kanji match (longest first, in order of appearance)
+  const matched=[];const used=new Set();
+  let i=0;
+  while(i<compact.length){
+    let found=null;
+    for(const key of KANJI_KEYS){
+      if(compact.startsWith(key,i)){found=KANJI[key];break}
+    }
+    if(found){
+      if(!used.has(found.char)){matched.push(found);used.add(found.char)}
+      i+=found.char.length;
+    }else i++;
+  }
+
+  // kana sound analysis
+  const firstKana=[...kata].find(c=>/[ァ-ヶ]/.test(c));
+  const rowCounts=KANA_ROWS.map(r=>({row:r,count:[...kata].filter(c=>r.chars.includes(c)).length+(firstKana&&r.chars.includes(firstKana)?2:0)}));
+  rowCounts.sort((a,b)=>b.count-a.count);
+  const topRow=rowCounts[0].count>0?rowCounts[0].row:null;
+  const dakuten=(kata.match(/[ガギグゲゴザジズゼゾダヂヅデドバビブベボ]/g)||[]).length;
+  const handakuten=(kata.match(/[パピプペポ]/g)||[]).length;
+  const longVowel=(kata.match(/ー/g)||[]).length;
+  const smallTsu=(kata.match(/ッ/g)||[]).length;
+  const nCount=(kata.match(/ン/g)||[]).length;
+  const kanaCount=(kata.match(/[ァ-ヶ]/g)||[]).length;
+
+  // alphabet analysis
+  const letters=lower.replace(/[^a-z]/g,"");
+  const sharpLetters=(letters.match(/[xzkjq]/g)||[]).length;
+  const roundLetters=(letters.match(/[oqudcg]/g)||[]).length;
+  const peakLetters=(letters.match(/[avwmy]/g)||[]).length;
+  const vowels=(letters.match(/[aeiou]/g)||[]).length;
+
+  // stats
+  const stats={};
+  for(const d of STAT_DEFS) stats[d.key]=28+rng()*52;
+  const addBias=(bias,scale=1)=>{for(const k in bias)stats[k]+=bias[k]*scale};
+  for(const m of matched)addBias(m.bias,1.0);
+  if(history)addBias(history.bias,1.25);
+  if(anime){stats.atk+=10;stats.hp+=7;stats.spd+=6;stats.luk+=6;stats.def+=5}
+  if(topRow&&matched.length===0)addBias(topRow.bias,1.1);
+  else if(topRow)addBias(topRow.bias,0.45);
+  stats.atk+=dakuten*3.2+smallTsu*4+sharpLetters*3;
+  stats.spd+=handakuten*2.6+smallTsu*2.5;
+  stats.def+=longVowel*3+roundLetters*2.2+nCount*1.8;
+  stats.luk+=peakLetters*2.2+(letters&&vowels/letters.length>0.45?5:0);
+  const lenBonus=clamp(compact.length-2,0,8)*1.1;
+  for(const d of STAT_DEFS)stats[d.key]+=lenBonus;
+  // rare / strong kanji bonus
+  const strongKanji=matched.filter(m=>["龍","神","王","鬼","雷","剣","虎","覇","魔","帝"].includes(m.char)).length;
+  stats.atk+=strongKanji*4;stats.hp+=strongKanji*2;
+  if(compact.length===1&&matched.length)for(const d of STAT_DEFS)stats[d.key]+=6;
+  for(const d of STAT_DEFS)stats[d.key]=clamp(Math.round(stats[d.key]),18,99);
+  const avgNow=()=>STAT_DEFS.reduce((a,d)=>a+stats[d.key],0)/5;
+  const raiseFloor=floor=>{const cur=avgNow();if(cur<floor){const add=Math.ceil(floor-cur);for(const d of STAT_DEFS)stats[d.key]=clamp(stats[d.key]+add,18,99)}};
+  if(history)raiseFloor(64); // 歴史の影を宿す名は、最低でもR相当の器を持つ
+  if(anime)raiseFloor(ANIME_TIER_FLOOR[anime.tier]||70);
+  // すっごい名前の覚醒：強い漢字・強い響きの条件を満たした普通の名前はアニメキャラを超えうる
+  let awakening=false;
+  if(!anime&&!history){
+    const strongSet="龍竜神王鬼雷剣虎覇魔帝聖皇鳳麒麟獅豹熊鯨鮫狼鷹隼嵐炎闇光星月";
+    const strongCount=matched.filter(m=>strongSet.includes(m.char)).length;
+    let score=strongCount*2;
+    if(dakuten>=2)score+=2;
+    if(smallTsu>=1&&dakuten>=1)score+=2;
+    if(longVowel>=1&&compact.length>=5)score+=1;
+    if(matched.length>=4)score+=2;
+    if(/龍神|神龍|魔王|鬼神|雷神|炎龍|黒龍|白虎|鳳凰|麒麟|覇王|聖剣|魔剣/.test(compact))score+=4;
+    if(score>=6){awakening=true;for(const d of STAT_DEFS)stats[d.key]=clamp(stats[d.key]+8,18,99)}
+  }
+  // チート対策：長すぎる・文章っぽい入力は名前ではないので弱く判定する
+  const sentenceLike=/(を持って|を持ち|みたいな|のような|である|です|ます|してる|している|全ての力|すべての力|全知全能|何でもできる|なんでもできる|最強の力|無敵の力|チート)/.test(compact);
+  const tooLong=compact.length>14||(compact.length>10&&matched.length<3&&kanaCount>8);
+  const repeatedSpam=/(.)\1{4,}/.test(compact);
+  let cheatPenalty=false;
+  if(!anime&&!history&&(sentenceLike||tooLong||repeatedSpam)){
+    cheatPenalty=true;
+    const cap=sentenceLike?30:38;
+    const cur=avgNow();
+    if(cur>cap){const sub=Math.ceil(cur-cap);for(const d of STAT_DEFS)stats[d.key]=clamp(stats[d.key]-sub,12,99)}
+  }
+
+  const avg=STAT_DEFS.reduce((s,d)=>s+stats[d.key],0)/5;
+  const power=Math.round(STAT_DEFS.reduce((s,d)=>s+stats[d.key],0)*2.4);
+  const rarity=RARITIES.find(r=>avg>=r.min);
+
+  // element: vote from kanji / history / sound
+  const votes={};
+  const vote=(el,w)=>{if(el)votes[el]=(votes[el]||0)+w};
+  for(const m of matched)vote(m.element,2);
+  if(history)vote(history.element,5);
+  if(anime)vote(anime.element,8);
+  if(topRow)vote(topRow.element,matched.length?1:4);
+  if(sharpLetters>=2)vote("鉄",3);
+  if(roundLetters>=2)vote("地",3);
+  let element=Object.keys(votes).sort((a,b)=>votes[b]-votes[a])[0];
+  if(!element)element=["炎","水","雷","風","光","闇","星","花"][Math.floor(rng()*8)];
+
+  // epithet + image
+  const domains=matched.filter(m=>m.type==="domain"||m.type==="celestial");
+  const roles=matched.filter(m=>m.type==="role");
+  const animals=matched.filter(m=>m.type==="animal");
+  const flowers=matched.filter(m=>m.type==="flower");
+  const colors=matched.filter(m=>m.type==="color");
+  const weapons=matched.filter(m=>m.type==="weapon");
+  const virtues=matched.filter(m=>m.type==="virtue");
+  const maxStat=STAT_DEFS.slice().sort((a,b)=>stats[b.key]-stats[a.key])[0].key;
+  const minStat=STAT_DEFS.slice().sort((a,b)=>stats[a.key]-stats[b.key])[0].key;
+  const traitWord={hp:"不屈の",atk:"破壊の",def:"鉄壁の",spd:"疾風の",luk:"運命の"}[maxStat];
+
+  let epithet,image;
+  if(cheatPenalty){
+    epithet="文章の亡霊";
+    image=`「${name}」――それは名前というより文章だ。名前に宿る力は、短く鋭い名にこそ宿る。文章の力は霧散した。`;
+  }else if(anime){
+    epithet=anime.epithet;
+    image=`特殊判定を検出。「${name}」の名には${anime.series}級の圧倒的なイメージが宿る。最強の技「${anime.skill}」を引っ提げて戦う。`;
+  }else if(history){
+    epithet=history.epithet;
+    image=`「${name}」の名に、${history.display}の影が重なる。${history.ability}を操るその姿は、${TRAITS[maxStat]}を宿している。`;
+  }else if(matched.length>=2){
+    const realDomain=domains[0]||null;
+    const domain=realDomain||animals[0]||flowers[0]||matched[0];
+    const role=roles[roles.length-1];
+    if(role&&realDomain){
+      epithet=`${realDomain.word}の${role.word}`;
+    }else if(role&&animals[0]){
+      epithet=`${animals[0].word}を従える${role.word}`;
+    }else if(role){
+      epithet=`${traitWord}${role.word}`;
+    }else if(realDomain&&animals[0]){
+      epithet=`${realDomain.word}を駆ける${animals[0].word}`;
+    }else if(realDomain&&colors[0]){
+      epithet=`${colors[0].word}の${realDomain.word}`;
+    }else if(realDomain&&weapons[0]){
+      epithet=`${realDomain.word}に${weapons[0].word}を掲げる者`;
+    }else if(realDomain){
+      epithet=`${realDomain.word}を背負う${traitWord}戦士`;
+    }else if(animals[0]){
+      epithet=`${traitWord}${animals[0].word}`;
+    }else if(flowers[0]){
+      epithet=`${traitWord}${flowers[0].word}の戦士`;
+    }else if(weapons[0]){
+      epithet=`${weapons[0].word}を掲げる${traitWord}戦士`;
+    }else{
+      epithet=`${traitWord}${domain.word}の戦士`;
+    }
+    const pickSet=[];
+    for(const m of [realDomain,role,animals[0],flowers[0],...matched]){if(m&&!pickSet.includes(m))pickSet.push(m)}
+    const picks=pickSet.slice(0,3);
+    image=picks.map(m=>`「${m.char}」の${m.phrase}`).join("と")+
+      `が重なって生まれた戦士。${TRAITS[maxStat]}が、その名の真骨頂。`;
+  }else if(matched.length===1){
+    const m=matched[0];
+    epithet=m.type==="role"?`${traitWord}${m.word}`:`${m.word}の申し子`;
+    image=`たった一文字「${m.char}」に、${m.phrase}が凝縮されている。${TRAITS[maxStat]}を武器に戦う。`;
+  }else if(topRow&&kanaCount>0){
+    const extras=[];
+    if(dakuten)extras.push("濁点の力強さ");
+    if(longVowel)extras.push("伸びやかな余韻");
+    if(smallTsu)extras.push("一瞬の爆発力");
+    if(nCount)extras.push("深く響く余韻");
+    epithet=topRow.epithet;
+    image=`「${name}」は${topRow.vibe}。${extras.length?extras.join("と")+"も加わり、":""}${TRAITS[maxStat]}を宿した戦士として目覚める。`;
+  }else if(letters){
+    const shapeWord=sharpLetters>=2?"鋭い刃のような":roundLetters>=2?"円を描くような":peakLetters>=2?"峰を登るような":"未知の";
+    epithet=`${traitWord}異邦の戦士`;
+    image=`「${name}」の綴りは${shapeWord}形をしている。その響きから、${TRAITS[maxStat]}を読み取った。`;
+  }else{
+    epithet=`${traitWord}名もなき戦士`;
+    image=`「${name}」――その名の奥に、${TRAITS[maxStat]}が眠っていた。`;
+  }
+
+  if(awakening){epithet="覚醒・"+epithet;image+="そしてこの名は覚醒条件を満たしていた。アニメの英雄すら超えうる器だ。"}
+  const el=ELEMENTS[element];
+  const ability=anime
+    ?{name:anime.skill,desc:`特殊判定スキル。${anime.epithet}の最強の技「${anime.skill}」が炸裂する。`,effect:anime.effect}
+    :history
+    ?{name:history.ability,desc:history.desc,effect:history.effect}
+    :{name:el.ability,desc:el.desc,effect:el.effect};
+
+  const scanNotes=[];
+  if(anime)scanNotes.push(`特殊判定を検出：<b>${esc(anime.series)}</b>級のイメージ`);
+  if(cheatPenalty)scanNotes.push(`警告：<b>文章っぽい入力</b>のため弱く判定`);
+  if(awakening)scanNotes.push(`覚醒条件を満たした：<b>すっごい名前</b>`);
+  if(history)scanNotes.push(`歴史の影を検出：<b>${esc(history.display)}</b>`);
+  if(matched.length)scanNotes.push(`漢字の意味を読み取り：<b>${matched.map(m=>esc(m.char)+"＝"+esc(m.word)).join("、")}</b>`);
+  if(topRow&&kanaCount>0)scanNotes.push(`響きを解析：<b>${esc(topRow.label)}</b>の${esc(topRow.vibe)}`);
+  if(letters)scanNotes.push(`綴りの形を解析：<b>${letters.length}文字</b>の異邦の響き`);
+  scanNotes.push(`属性を決定：<b>${esc(element)}属性</b>`);
+  scanNotes.push(`運命を確定：<b>同じ名前は同じ結果</b>`);
+
+  return {name,compact,stats,avg,power,rarity,element,elementColor:el.color,
+    epithet,image,ability,history,anime,awakening,cheatPenalty,matched,scanNotes,maxStat,minStat,
+    battleBonus:cheatPenalty?0.7:anime?({SS:1.38,S:1.24,A:1.13,B:1.05,C:1.0}[anime.tier]||1):awakening?1.2:1,
+    seed:hashStr("battle:"+compact)};
+}
+
+/* ================= battle simulation =================
+   到達ステージはレア度で桁が跳ねる：
+   N=100前後 / R=150〜 / SR=300〜 / SSR=800〜 / UR=2000超え */
+const DEATH_PATTERNS={
+  hp1:{label:"HP1の逆転",
+    result:(h,fe)=>`あと一撃で勝てた。${fe.name}はHP1で耐え、逆襲の一撃で${h.name}を沈めた。`},
+  clash:{label:"必殺相打ち",
+    result:(h,fe)=>`必殺同士が真正面からぶつかり合った。相打ちの果てに立っていたのは、${fe.name}だけだった。`},
+  finalForm:{label:"敵の最終形態",
+    result:(h,fe)=>`一度は倒したはずだった。しかし${fe.name}は最終形態へ変貌し、桁違いの力で${h.name}を圧倒した。`},
+  timeout:{label:"時間切れ",
+    result:(h,fe)=>`制限時間の呪いが尽きた。あと数秒あれば、結末は違っていた。`},
+  armyWipe:{label:"援軍全滅",
+    result:(h,fe)=>`援軍は一瞬で薙ぎ払われた。孤立した${h.name}は最後まで立って戦い、力尽きた。`},
+  weakness:{label:"弱点看破",
+    result:(h,fe)=>`${fe.name}は名前に刻まれた弱点を見抜いていた。その正確な一撃が、運命を決めた。`}
+};
+function simulate(hero){
+  const rng=mulberry(hero.seed);
+  const bands={N:[18,56],R:[56,68],SR:[68,78],SSR:[78,88],UR:[88,99]};
+  const ranges={N:[101,149],R:[150,299],SR:[300,799],SSR:[800,1999],UR:[2000,5400]};
+  const code=hero.rarity.code;
+  const lo=ranges[code][0],hi=ranges[code][1];
+  const blo=bands[code][0],bhi=bands[code][1];
+  let t=clamp((hero.avg-blo)/(bhi-blo),0,1);
+  t=clamp(t*0.86+(rng()-0.5)*0.16+((hero.battleBonus||1)-1)*0.30,0,1);
+  if(hero.cheatPenalty)t=Math.min(t,0.22);
+  const cleared=Math.round(Math.exp(Math.log(lo)+(Math.log(hi)-Math.log(lo))*t));
+  const deathStage=cleared+1;
+  const patternIds=Object.keys(DEATH_PATTERNS);
+  const pattern=patternIds[Math.floor(rng()*patternIds.length)];
+  const scale=Math.pow(1.0035,cleared)*(hero.battleBonus||1);
+  const heroMax=Math.round((900+hero.stats.hp*22)*scale);
+  const finalAtk=(120+hero.stats.atk*9)*scale;
+  const struggle=[deathStage-3,deathStage-2,deathStage-1].map((s,idx)=>({
+    stage:s,enemy:enemyFor(s,deathStage),
+    eMax:Math.round(finalAtk*[3.4,4.8,6.6][idx])
+  }));
+  /* 通常進行の節目接戦：薙ぎ払いの途中でHPが赤まで削れる危ない場面を挟む。
+     cleared／pattern確定後にrngを使うので、最終到達ステージは変わらない */
+  const closeCount=cleared>=500?4:cleared>=180?3:2;
+  const typeOffset=Math.floor(rng()*3);
+  const skillPool=["不屈の心","会心の極意","疾風の加護","覇気覚醒","第二の必殺"];
+  const skillOffset=Math.floor(rng()*skillPool.length);
+  const closeBattles=[];
+  let prevCloseStage=0;
+  for(let i=0;i<closeCount;i++){
+    const frac=clamp((i+1)/(closeCount+1)+(rng()-0.5)*0.07,0.14,0.88);
+    let stage=Math.round(cleared*frac);
+    const snap=cleared>=300?10:cleared>=150?5:1;
+    stage=Math.round(stage/snap)*snap;
+    stage=clamp(stage,Math.max(12,prevCloseStage+Math.max(10,Math.round(cleared*0.09))),cleared-12);
+    prevCloseStage=stage;
+    closeBattles.push({stage,type:(typeOffset+i)%3,
+      lowPct:clamp(0.25-i*0.04+(rng()-0.5)*0.05,0.08,0.27),
+      eMul:5.2+rng()*1.7,
+      /* 追加スキル：最初の接戦クリアで確定、以降は30% */
+      skill:i===0||rng()<0.3,
+      skillName:i===0?"応援の加護":skillPool[(skillOffset+i-1)%skillPool.length]});
+  }
+  return {cleared,deathStage,pattern,patternInfo:DEATH_PATTERNS[pattern],
+    finalEnemy:enemyFor(deathStage,deathStage),
+    finalEnemyMax:Math.round(finalAtk*8.5),
+    struggle,closeBattles,heroMax,finalAtk};
+}
+function titleFor(cleared){
+  if(cleared>=4000)return"到達不能領域の到達者";
+  if(cleared>=2000)return"世界の理を超えた神話";
+  if(cleared>=1000)return"千の壁を越えた伝説";
+  if(cleared>=800)return"800の壁を越えた伝説";
+  if(cleared>=500)return"五百戦無敗の覇者";
+  if(cleared>=300)return"三百戦を制した英雄";
+  if(cleared>=200)return"二百戦無敗の猛者";
+  if(cleared>=150)return"百五十戦を駆け抜けた者";
+  if(cleared>=100)return"百戦を越えた新星";
+  return"名もなき挑戦者";
+}
+
+/* ================= sound ================= */
+let audioCtx=null,soundOn=true;
+function beep(freq,dur,type="square",vol=0.05,slideTo=null){
+  if(!soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const t=audioCtx.currentTime;
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+function noiseHit(dur=0.12,vol=0.08){
+  if(!soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const t=audioCtx.currentTime;
+    const len=audioCtx.sampleRate*dur;
+    const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=audioCtx.createBufferSource();src.buffer=buf;
+    const f=audioCtx.createBiquadFilter();f.type="bandpass";f.frequency.value=1800;
+    const g=audioCtx.createGain();g.gain.value=vol;
+    src.connect(f);f.connect(g);g.connect(audioCtx.destination);
+    src.start(t);
+  }catch(e){}
+}
+
+/* ================= screens / state ================= */
+let hero=null,battle=null;
+let sessionBest=0,attempts=[];
+let playToken=0,speedMul=1,skipToFinal=false;
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({top:0});
+}
+function setAura(color){document.documentElement.style.setProperty("--aura",color)}
+function auraNameHTML(name){
+  return [...name].map((c,i)=>c===" "?" ":`<span style="animation-delay:${i*0.12}s">${esc(c)}</span>`).join("");
+}
+function statsHTML(h){
+  return `<div class="stats">`+STAT_DEFS.map(d=>`
+    <div class="stat-row"><span class="lb">${d.label}</span>
+      <span class="stat-bar"><i data-w="${h.stats[d.key]}" style="background:${d.color}"></i></span>
+      <span class="vl">${h.stats[d.key]}</span></div>`).join("")+`</div>`;
+}
+function animateStatBars(root){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    root.querySelectorAll(".stat-bar i").forEach(i=>i.style.width=i.dataset.w+"%");
+  }));
+}
+function heroCardHTML(h,extra=""){
+  return `<div class="hero-card pop" style="--aura:${h.rarity.color}">
+    <span class="rarity-stamp">${h.rarity.code}</span>
+    <span class="rarity-label">${h.rarity.label}</span>
+    <div class="aura-name">${auraNameHTML(h.name)}</div>
+    <p class="epithet">「${esc(h.epithet)}」</p>
+    <p class="image-line">${esc(h.image)}</p>
+    <div class="tag-row">
+      <span class="tag">属性 <b style="color:${h.elementColor}">${esc(h.element)}</b></span>
+      ${h.anime?`<span class="tag">特殊判定 <span class="y">${esc(h.anime.series)}</span></span>`:""}
+      ${h.awakening?`<span class="tag"><span class="y">覚醒した名前</span></span>`:""}
+      ${h.history&&!h.anime?`<span class="tag">歴史の影 <span class="y">${esc(h.history.display)}</span></span>`:""}
+      ${h.matched.length?`<span class="tag">漢字 <b>${h.matched.map(m=>esc(m.char)).join("・")}</b></span>`:""}
+    </div>
+    <div class="ability-box">
+      <span class="ab-name">必殺技：${esc(h.ability.name)}</span>
+      <p>${esc(h.ability.desc)}</p>
+    </div>
+    ${statsHTML(h)}
+    <div class="power-line"><span>総合戦闘力</span><span class="pw">${h.power.toLocaleString()}</span></div>
+    <p class="weak-line">弱点：${esc(WEAKS[h.minStat])}</p>
+    ${extra}
+  </div>`;
+}
+
+/* ================= flow: analyze ================= */
+async function startAnalysis(){
+  const raw=$("nameInput").value;
+  if(!normalizeName(raw)){
+    $("nameInput").classList.remove("shake");void $("nameInput").offsetWidth;
+    $("nameInput").classList.add("shake");
+    $("nameInput").focus();
+    return;
+  }
+  // 開発者イースターエッグ：「アマタ」（あまた／AMATAも）は解析も結果カードも出さず、神様風の白フェードで即死
+  const canon=canonicalName(raw);
+  if(canon==="アマタ"||canon==="amata"){
+    playDevEgg();
+    return;
+  }
+  hero=analyzeName(raw);
+  battle=simulate(hero);
+  setAura(hero.rarity.color);
+  document.documentElement.style.setProperty("--element",hero.elementColor);
+  show("screen-analyze");
+  beep(520,0.18,"sine",0.05,880);
+
+  const row=$("charRow");
+  const chars=[...hero.compact];
+  row.innerHTML=chars.map(c=>`<span class="name-char">${esc(c)}</span>`).join("");
+  const lines=$("scanLines");
+  lines.innerHTML=hero.scanNotes.slice(0,4).map(n=>`<div>${n}</div>`).join("");
+  $("scanBarFill").style.width="0%";
+  $("orb").classList.remove("on");
+
+  await wait(reduced?60:420);
+  // characters rotate + shrink + gather to center
+  const stage=row.parentElement.getBoundingClientRect();
+  const cx=stage.left+stage.width/2,cy=stage.top+stage.height/2;
+  row.querySelectorAll(".name-char").forEach((el,idx)=>{
+    const r=el.getBoundingClientRect();
+    const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+    el.style.transitionDelay=(idx*0.07)+"s";
+    el.style.transform=`translate(${dx}px,${dy}px) rotate(${720+idx*90}deg) scale(0.08)`;
+    el.style.opacity="0.15";
+  });
+  beep(300,1.0,"sawtooth",0.03,1400);
+  const lineEls=lines.querySelectorAll("div");
+  for(let k=0;k<lineEls.length;k++){
+    await wait(reduced?40:300);
+    lineEls[k].classList.add("on");
+    $("scanBarFill").style.width=Math.round((k+1)/lineEls.length*100)+"%";
+    beep(700+k*160,0.09,"square",0.035);
+  }
+  await wait(reduced?60:420);
+  $("orb").classList.add("on");
+  noiseHit(0.35,0.1);beep(180,0.5,"sine",0.09,60);
+  await wait(reduced?80:620);
+
+  // pop-out reveal
+  $("revealCard").innerHTML=heroCardHTML(hero);
+  show("screen-reveal");
+  animateStatBars($("revealCard"));
+  beep(880,0.16,"square",0.05);setTimeout(()=>beep(1320,0.22,"square",0.05),130);
+}
+
+/* ================= battle playback ================= */
+function setHp(side,cur,max){
+  const bar=$(side==="hero"?"heroHpBar":"enemyHpBar");
+  const num=$(side==="hero"?"heroHpNum":"enemyHpNum");
+  const pct=clamp(cur/max*100,0,100);
+  bar.querySelector("i").style.width=pct+"%";
+  bar.classList.toggle("low",pct<=28);
+  num.textContent=`${fmtNum(Math.max(0,cur))} / ${fmtNum(max)}`;
+}
+function log(html){$("battleLog").innerHTML=html}
+/* 応援連打の状態（接戦中だけ有効） */
+let cheerState=null;
+function cheerTap(){
+  if(!cheerState||!cheerState.active)return;
+  cheerState.count++;
+  const n=cheerState.count;
+  $("cheerCount").textContent=`応援 ${n}回`;
+  $("cheerBarFill").style.width=Math.min(100,n/15*100)+"%";
+  const btn=$("cheerBtn");
+  btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop");
+  if(n===15){
+    btn.classList.add("reached");
+    $("cheerBar").classList.add("full");
+    $("cheerHint").textContent="届いた！あとは応援し続けよう！";
+  }else if(n===30)$("cheerHint").textContent="すごい応援！力が湧いてくる！";
+  else if(n===50)$("cheerHint").textContent="会場が震えている！！";
+  else if(n===70)$("cheerHint").textContent="伝説の応援だ！！！";
+  if(cheerState.onTap)cheerState.onTap(n);
+}
+function spawnDmg(text,xPct,yPct,cls="",size=40){
+  const el=document.createElement("div");
+  el.className="dmg "+cls;el.textContent=text;
+  el.style.left=xPct+"%";el.style.top=yPct+"%";el.style.fontSize=size+"px";
+  $("arena").appendChild(el);
+  setTimeout(()=>el.remove(),1050);
+}
+function spawnSlash(xPct,yPct,red=false){
+  const el=document.createElement("div");
+  el.className="slash"+(red?" red":"");
+  el.style.left=`calc(${xPct}% - 115px)`;el.style.top=yPct+"%";
+  $("arena").appendChild(el);
+  setTimeout(()=>el.remove(),420);
+}
+function shakeArena(){$("arena").classList.remove("shake-hard");void $("arena").offsetWidth;$("arena").classList.add("shake-hard")}
+function flashArena(){$("flash").classList.remove("on");void $("flash").offsetWidth;$("flash").classList.add("on")}
+async function cutin(text){
+  const c=$("cutin");c.textContent=text;
+  c.classList.remove("on");void c.offsetWidth;c.classList.add("on");
+  await wait(1150/speedMul);
+}
+function spawnFx(effect){
+  const layer=$("fxLayer");
+  const mk=(cls,txt,x,y,size,delay=0)=>{
+    const el=document.createElement("div");
+    el.className="fx "+cls;if(txt)el.textContent=txt;
+    el.style.left=x+"%";el.style.top=y+"%";
+    if(size){el.style.width=size+"px";el.style.height=size+"px"}
+    el.style.animationDelay=delay+"s";
+    layer.appendChild(el);setTimeout(()=>el.remove(),1500+delay*1000);
+  };
+  const R=(a,b)=>a+Math.random()*(b-a);
+  switch(effect){
+    case "soldiers":for(let k=0;k<6;k++)mk("fx-soldier","♟",R(8,34),R(52,74),0,k*0.09);break;
+    case "cavalry":for(let k=0;k<4;k++)mk("fx-cavalry","♞",R(6,30),R(48,70),0,k*0.12);break;
+    case "barrage":for(let k=0;k<9;k++)mk("fx-shell","",R(52,88),R(38,66),0,k*0.08);break;
+    case "flame":case "holy":for(let k=0;k<10;k++)mk("fx-flame","",R(52,90),R(36,68),0,k*0.06);if(effect==="holy")mk("fx-ring","",58,30,150);break;
+    case "warp":mk("fx-orb-dark","",60,28,170);mk("fx-ring","",56,24,190,0.1);mk("fx-ring","",64,34,130,0.22);break;
+    case "gravity":mk("fx-orb-dark","",62,16,150);for(let k=0;k<6;k++)mk("fx-shell","",R(54,88),R(20,44),0,k*0.07);break;
+    case "charm":for(let k=0;k<9;k++)mk("fx-heart","♥",R(52,90),R(34,66),0,k*0.08);break;
+    case "bullets":for(let k=0;k<8;k++)mk("fx-bullet","",R(46,70),R(30,68),0,k*0.06);break;
+    case "dual":spawnSlash(72,42);setTimeout(()=>spawnSlash(72,58),140);setTimeout(()=>spawnSlash(72,50),280);break;
+    case "wave":mk("fx-wave","",46,44,230);mk("fx-wave","",52,54,180,0.15);for(let k=0;k<6;k++)mk("fx-shell","",R(54,90),R(36,64),0,k*0.07);break;
+    case "lightning":for(let k=0;k<5;k++)mk("fx-bolt","",R(54,88),R(14,30),0,k*0.09);break;
+    case "gear":mk("fx-gear","",58,30,140);mk("fx-gear","",72,48,90,0.15);for(let k=0;k<5;k++)mk("fx-shell","",R(56,88),R(40,64),0,k*0.08);break;
+    case "notes":for(let k=0;k<8;k++)mk("fx-note",k%2?"♪":"♫",R(48,90),R(32,64),0,k*0.09);break;
+    case "petals":for(let k=0;k<14;k++)mk("fx-petal","",R(48,92),R(26,66),0,k*0.05);break;
+    case "ice":for(let k=0;k<7;k++)mk("fx-ice","",R(54,90),R(16,34),0,k*0.07);break;
+    default:spawnSlash(72,48);
+  }
+}
+function setStageUI(stage,enemy){
+  const num=$("stageNum");
+  num.textContent=stage.toLocaleString();
+  num.classList.toggle("big-num",stage>=1000);
+  num.classList.remove("tick");void num.offsetWidth;num.classList.add("tick");
+  $("zoneName").textContent=enemy.zone.name+(enemy.boss?"　― BOSS ―":"");
+  const arena=$("arena");
+  arena.className="arena "+enemy.zone.cls;
+  const ms=$("milestones").children;
+  const thresholds=[100,200,400,800,1600,3200];
+  for(let k=0;k<ms.length;k++)ms[k].classList.toggle("on",stage>=thresholds[k]);
+  $("enemyHpName").textContent=enemy.name;
+  const ef=$("enemyFig");
+  ef.innerHTML=enemySVG(enemy.type,enemy.color);
+  ef.className="fighter"+(enemy.boss?" boss":"");
+  ef.style.color=enemy.color;
+}
+async function playBattle(){
+  const token=++playToken;
+  skipToFinal=false;
+  battle.closeCleared=0;
+  battle.skills=[];
+  battle.defeated=null;
+  show("screen-battle");
+  $("heroHpName").textContent=hero.name;
+  $("heroFig").innerHTML=heroSVG(hero.elementColor);
+  $("heroFig").className="fighter";
+  $("combo").textContent="";
+  $("speedLines").classList.add("on");
+  const W=ms=>wait(reduced?Math.min(ms,120):ms/speedMul);
+  const alive=()=>token===playToken;
+  let D=battle.deathStage,sweepEnd=D-4; /* 追加スキルで到達が伸びると変わる */
+  const heroMax=battle.heroMax;
+  let heroHp=heroMax,enemyHp=1,enemyMaxCur=1;
+
+  const heroHit=async(dmg,opts={})=>{
+    $("heroFig").classList.add("lunge-r");
+    await W(opts.fast?140:300);if(!alive())return;
+    spawnSlash(74,42+Math.random()*18);
+    if(opts.fx)spawnFx(hero.ability.effect);
+    $("enemyFig").classList.add("hit");
+    enemyHp=Math.max(opts.leaveHp||0,enemyHp-dmg);
+    spawnDmg(fmtNum(dmg),74,28,opts.crit?"crit":"",opts.big?58:44);
+    noiseHit(0.14,0.09);if(opts.big){shakeArena();flashArena()}
+    setHp("enemy",enemyHp,enemyMaxCur);
+    await W(opts.fast?(opts.big?500:360):(opts.big?900:620));if(!alive())return;
+    $("heroFig").classList.remove("lunge-r");
+    $("enemyFig").classList.remove("hit");
+  };
+  const enemyHit=async(dmg,opts={})=>{
+    $("enemyFig").classList.add("lunge-l");
+    await W(opts.fast?140:300);if(!alive())return;
+    spawnSlash(24,44+Math.random()*14,true);
+    if(opts.fx)spawnFx(opts.fx);
+    $("heroFig").classList.add("hit");
+    heroHp=Math.max(opts.leaveHp||0,heroHp-dmg);
+    spawnDmg(fmtNum(dmg),24,28,"hurt",opts.big?56:42);
+    if(opts.tag)spawnDmg(opts.tag,24,12,"crit",34);
+    noiseHit(0.14,0.09);beep(160,0.16,"sawtooth",0.06,80);
+    if(opts.big)shakeArena();
+    setHp("hero",heroHp,heroMax);
+    await W(opts.fast?(opts.big?500:360):(opts.big?900:620));if(!alive())return;
+    $("enemyFig").classList.remove("lunge-l");
+    $("heroFig").classList.remove("hit");
+  };
+  const specialAttack=async(leaveHp)=>{
+    $("gaugeFill").style.width="100%";
+    log(`必殺ゲージMAX！　<span class="hl">${esc(hero.ability.name)}！</span>`);
+    await W(500);if(!alive())return;
+    await cutin(hero.ability.name);
+    if(!alive())return;
+    beep(220,0.7,"sawtooth",0.07,1760);
+    await heroHit(enemyMaxCur*0.9,{big:true,fx:true,leaveHp});
+    $("gaugeFill").style.width="0%";
+  };
+
+  /* ---- 節目の接戦（通常進行） ----
+     薙ぎ払いを止めて強敵とぶつかり、HPが赤まで削れたら10秒の応援連打。
+     15回以上で突破（初回は追加スキル確定、以降30%で獲得し到達が伸びる）、
+     15回未満はその場で敗北して到達ステージはそこで終わる */
+  const closeBattles=battle.closeBattles||[];
+  let closeIdx=0;
+  let recoverFrom=heroMax,recoverStartStage=1,recoverEndStage=sweepEnd;
+  const playCloseBattle=async(cb,idx)=>{
+    const base=enemyFor(cb.stage,D);
+    const enemy={...base,boss:true,
+      name:/^(神話級|伝説級|上位|強化)・/.test(base.name)
+        ?base.name.replace(/^(神話級|伝説級|上位|強化)・/,"強敵・")
+        :"強敵・"+base.name};
+    $("speedLines").classList.remove("on");
+    setStageUI(cb.stage,enemy);
+    $("arena").classList.add("close");
+    heroHp=heroMax;
+    enemyMaxCur=Math.max(1,Math.round(battle.finalAtk*Math.pow(1.0035,cb.stage-D)*cb.eMul));
+    enemyHp=enemyMaxCur;
+    setHp("hero",heroHp,heroMax);
+    setHp("enemy",enemyHp,enemyMaxCur);
+    $("gaugeFill").style.width=(cb.type===2?100:45+idx*14)+"%";
+    $("combo").textContent=`${(cb.stage-1).toLocaleString()}連勝！`;
+    const banner=$("finalBanner");
+    banner.textContent=["接戦！","危機！","強敵出現！"][cb.type];
+    banner.classList.remove("on");void banner.offsetWidth;banner.classList.add("on");
+    log([
+      `STAGE ${cb.stage.toLocaleString()}　<span class="rd">${esc(enemy.name)}</span>出現！　一撃では倒れない相手だ…！`,
+      `STAGE ${cb.stage.toLocaleString()}　<span class="rd">${esc(enemy.name)}</span>の先制攻撃！　薙ぎ払いの勢いが止まった…！`,
+      `STAGE ${cb.stage.toLocaleString()}　<span class="rd">${esc(enemy.name)}</span>が立ちはだかる！　いつもの一撃が通じない…！`
+    ][cb.type]);
+    noiseHit(0.3,0.1);beep(164,0.4,"sawtooth",0.07,82);
+    await W(560);if(!alive()||skipToFinal)return false;
+    const lowTarget=Math.max(1,Math.round(heroMax*cb.lowPct));
+    const dmgToLow=()=>Math.max(1,heroHp-lowTarget);
+    if(cb.type===0){
+      log(`<span class="cy">${esc(hero.name)}</span>の一撃！　しかし<span class="rd">${esc(enemy.name)}</span>は倒れない！`);
+      await heroHit(enemyMaxCur*0.48,{fast:true});if(!alive()||skipToFinal)return false;
+      log(`<span class="rd">${esc(enemy.name)}</span>の反撃が突き刺さる！！`);
+      await enemyHit(dmgToLow(),{fast:true,big:true});if(!alive()||skipToFinal)return false;
+    }else if(cb.type===1){
+      await enemyHit(dmgToLow(),{fast:true,big:true});if(!alive()||skipToFinal)return false;
+      log(`吹き飛ばされても立ち上がる！　<span class="cy">${esc(hero.name)}</span>の反撃！`);
+      await heroHit(enemyMaxCur*0.55,{fast:true,crit:true});if(!alive()||skipToFinal)return false;
+    }else{
+      log(`必殺<span class="hl">${esc(hero.ability.name)}</span>を放つ！　それでも耐えた！？`);
+      await heroHit(enemyMaxCur*0.62,{fast:true,big:true,fx:true,crit:true});if(!alive()||skipToFinal)return false;
+      $("gaugeFill").style.width="15%";
+      log(`<span class="rd">${esc(enemy.name)}</span>の渾身の反撃！！`);
+      await enemyHit(dmgToLow(),{fast:true,big:true});if(!alive()||skipToFinal)return false;
+    }
+    $("combo").textContent="超えられるか…！？";
+    log(`HP残りわずか…！　<span class="hl">超えられるか…！？</span>`);
+    beep(98,0.18,"sine",0.08);setTimeout(()=>beep(98,0.18,"sine",0.08),240);
+    await W(540);if(!alive()||skipToFinal)return false;
+
+    /* ---- 応援連打：10秒で15回以上。届かなければ敗北 ---- */
+    log(`応援が届けば突破できる！　<span class="hl">10秒で15回以上「応援！」を連打！</span>`);
+    $("enemyFig").classList.add("charging");
+    $("skipBtn").disabled=true;$("speedBtn").disabled=true;
+    $("cheerCount").textContent="応援 0回";
+    $("cheerTime").textContent="残り 10.0秒";
+    $("cheerTime").classList.remove("danger");
+    $("cheerBarFill").style.width="0%";
+    $("cheerBar").classList.remove("full");
+    $("cheerBtn").classList.remove("reached","pop");
+    $("cheerHint").textContent="10秒で15回以上連打！届かなければ敗北…！";
+    $("cheerBox").hidden=false;
+    try{$("cheerBtn").focus({preventScroll:true})}catch(e){}
+    const cheerCount=await new Promise(resolve=>{
+      const start=performance.now();
+      let lastSec=10;
+      cheerState={count:0,active:true,onTap:n=>{
+        spawnDmg("応援！",16+Math.random()*22,26+Math.random()*26,"heal",26);
+        beep(520+Math.min(n,60)*9,0.07,"square",0.035);
+        $("gaugeFill").style.width=Math.min(100,n/15*100)+"%";
+        if(n>=15&&heroHp<heroMax*0.45){
+          heroHp=Math.min(Math.round(heroMax*0.45),heroHp+heroMax*0.0035);
+          setHp("hero",heroHp,heroMax);
+        }
+      }};
+      const iv=setInterval(()=>{
+        const left=10000-(performance.now()-start);
+        if(!alive()||left<=0){
+          clearInterval(iv);
+          const n=cheerState?cheerState.count:0;
+          cheerState=null;
+          resolve(n);
+          return;
+        }
+        $("cheerTime").textContent=`残り ${(left/1000).toFixed(1)}秒`;
+        $("cheerTime").classList.toggle("danger",left<=3000);
+        const sec=Math.ceil(left/1000);
+        if(sec!==lastSec){lastSec=sec;if(sec<=3)beep(1175,0.12,"square",0.05)}
+      },50);
+    });
+    $("cheerBox").hidden=true;
+    $("enemyFig").classList.remove("charging");
+    $("skipBtn").disabled=false;$("speedBtn").disabled=false;
+    if(!alive())return false;
+
+    if(cheerCount<15){
+      /* 応援が届かず、その場で敗北。到達ステージはここで終わる */
+      log(`応援${cheerCount}回…　<span class="rd">あと${15-cheerCount}回、届かなかった…！</span>`);
+      beep(110,0.6,"sawtooth",0.08,55);
+      await W(800);if(!alive())return false;
+      log(`<span class="rd">${esc(enemy.name)}</span>の渾身の一撃！！`);
+      await enemyHit(heroHp+heroMax,{big:true});if(!alive())return false;
+      $("heroFig").classList.add("fallen");
+      $("combo").textContent="";
+      shakeArena();flashArena();noiseHit(0.5,0.12);
+      battle.cleared=cb.stage-1;
+      battle.deathStage=cb.stage;
+      battle.finalEnemy=enemy;
+      battle.defeated={stage:cb.stage,enemyName:enemy.name,cheer:cheerCount};
+      log(`<span class="rd">STAGE ${cb.stage.toLocaleString()}で敗北…</span>　${cheerCount>0?"しかし応援は、確かに届いていた。":"応援の声は、届かなかった。"}`);
+      beep(392,0.5,"sine",0.06,196);
+      await W(1900);
+      return "lose";
+    }
+
+    log(`応援${cheerCount}回、届いた！！　<span class="cy">${esc(hero.name)}</span>、渾身の反撃！！`);
+    await W(420);if(!alive()||skipToFinal)return false;
+    await heroHit(enemyHp,{fast:true,crit:true,fx:cb.type!==2});if(!alive()||skipToFinal)return false;
+    $("enemyFig").classList.add("dead");
+    $("combo").textContent=`${cb.stage.toLocaleString()}連勝！`;
+    heroHp=Math.round(heroMax*0.58);
+    recoverFrom=heroHp;recoverStartStage=cb.stage;
+    recoverEndStage=closeBattles[idx+1]?closeBattles[idx+1].stage:sweepEnd;
+    setHp("hero",heroHp,heroMax);
+    spawnDmg("回復！",24,18,"heal",34);
+    log(`<span class="hl">ギリギリ突破！！</span>　傷を回復しながら、さらに進む！`);
+    flashArena();noiseHit(0.25,0.09);
+    beep(660,0.14,"square",0.05);setTimeout(()=>beep(990,0.2,"square",0.05),130);
+    await W(520);if(!alive()||skipToFinal)return false;
+
+    if(cb.skill){
+      /* 追加スキル獲得：到達可能ステージが伸び、残りの接戦位置も先へずれる */
+      const bonus=Math.max(10,Math.round(battle.cleared*0.12));
+      const oldCleared=battle.cleared,newCleared=oldCleared+bonus;
+      for(let j=idx+1;j<closeBattles.length;j++){
+        const s=closeBattles[j].stage;
+        closeBattles[j].stage=Math.min(newCleared-12,
+          Math.round(cb.stage+(s-cb.stage)*(newCleared-cb.stage)/Math.max(1,oldCleared-cb.stage)));
+      }
+      battle.cleared=newCleared;
+      D=newCleared+1;sweepEnd=D-4;
+      battle.deathStage=D;
+      battle.finalEnemy=enemyFor(D,D);
+      battle.skills.push({name:cb.skillName,bonus});
+      recoverEndStage=closeBattles[idx+1]?closeBattles[idx+1].stage:sweepEnd;
+      banner.textContent="追加スキル獲得！";
+      banner.classList.remove("on");void banner.offsetWidth;banner.classList.add("on");
+      spawnFx(hero.ability.effect);
+      log(`追加スキル<span class="hl">「${esc(cb.skillName)}」</span>獲得！　到達可能ステージ <span class="hl">+${bonus.toLocaleString()}</span>！`);
+      flashArena();noiseHit(0.3,0.1);
+      beep(784,0.16,"square",0.06);
+      setTimeout(()=>beep(1046,0.16,"square",0.06),140);
+      setTimeout(()=>beep(1318,0.3,"square",0.06),280);
+      await W(1400);if(!alive()||skipToFinal)return false;
+    }
+    $("speedLines").classList.add("on");
+    return "win";
+  };
+
+  setStageUI(1,enemyFor(1,D));
+  setHp("hero",heroMax,heroMax);
+  setHp("enemy",1,1);
+  $("gaugeFill").style.width="0%";
+  log(`<span class="cy">${esc(hero.name)}</span>、出撃！　どこまで進めるか、運命が決まる。`);
+  beep(660,0.14,"square",0.05);setTimeout(()=>beep(990,0.18,"square",0.05),140);
+  await W(800);if(!alive())return;
+
+  /* ---- グワーーっと薙ぎ払い（死闘の3ステージ前まで） ----
+     レア度が高いほど速く、数字の跳ね方も桁違いになる。
+     節目では接戦で止まり、終わったら時計を止めた分だけずらして再開する */
+  const raritySpeed={N:1,R:1.08,SR:1.18,SSR:1.3,UR:1.45}[hero.rarity.code]||1;
+  const sweepMs=(reduced?900:5600/raritySpeed)/speedMul;
+  const milestones=[100,200,400,800,1600,3200];
+  let shownStage=1;
+  let sweepStart=performance.now();
+  while(true){
+    if(!alive())return;
+    if(skipToFinal)break;
+    const p=clamp((performance.now()-sweepStart)/sweepMs,0,1);
+    const stage=Math.max(1,Math.min(sweepEnd,1+Math.floor((sweepEnd-1)*Math.pow(p,1.35))));
+    if(closeIdx<closeBattles.length&&stage>=closeBattles[closeIdx].stage){
+      const cb=closeBattles[closeIdx];
+      shownStage=cb.stage;
+      const result=await playCloseBattle(cb,closeIdx);
+      $("arena").classList.remove("close");
+      if(result==="win")battle.closeCleared=(battle.closeCleared||0)+1;
+      closeIdx++;
+      if(!alive())return;
+      if(result==="lose"){showResult();return}
+      if(skipToFinal||result!=="win")break;
+      /* 接戦（とスキルによる到達延長）の後も、現在ステージの位置から薙ぎ払いを再開する */
+      const pNow=Math.pow(clamp((shownStage-1)/Math.max(1,sweepEnd-1),0,1),1/1.35);
+      sweepStart=performance.now()-pNow*sweepMs;
+      continue;
+    }
+    if(stage!==shownStage||p>=1){
+      const crossed=milestones.filter(m=>shownStage<m&&stage>=m);
+      shownStage=stage;
+      const enemy=enemyFor(stage,D);
+      setStageUI(stage,enemy);
+      enemyMaxCur=Math.round(battle.finalAtk*Math.pow(1.0035,stage-D)*2.4);
+      enemyHp=0;
+      if(recoverEndStage>recoverStartStage&&heroHp<heroMax){
+        const rp=clamp((stage-recoverStartStage)/(recoverEndStage-recoverStartStage),0,1);
+        heroHp=Math.round(recoverFrom+(heroMax-recoverFrom)*rp);
+      }
+      setHp("hero",heroHp,heroMax);
+      setHp("enemy",0,enemyMaxCur);
+      $("gaugeFill").style.width=((stage*37)%100)+"%";
+      $("heroFig").classList.add("lunge-r");
+      setTimeout(()=>$("heroFig").classList.remove("lunge-r"),70);
+      spawnSlash(74,40+Math.random()*22);
+      if(stage%3===0)spawnSlash(74,52+Math.random()*16);
+      $("enemyFig").classList.add("hit","dead");
+      spawnDmg(fmtNum(enemyMaxCur),74,26+Math.random()*14,stage%5===0?"crit":"",hero.rarity.code==="UR"?52:42);
+      const combo=$("combo");
+      combo.textContent=`${stage.toLocaleString()}連勝！`;
+      combo.classList.remove("popc");void combo.offsetWidth;combo.classList.add("popc");
+      if(crossed.length){
+        const m=crossed[crossed.length-1];
+        log(`<span class="hl">STAGE ${m.toLocaleString()}突破！！</span>　まだ止まらない！`);
+        flashArena();shakeArena();noiseHit(0.3,0.1);
+        beep(880,0.14,"square",0.06);setTimeout(()=>beep(1320,0.2,"square",0.06),120);
+      }else{
+        log(`STAGE ${stage.toLocaleString()}　<span class="rd">${esc(enemy.name)}</span>を一撃で薙ぎ払った！`);
+        beep(480+p*900,0.06,"square",0.022);
+      }
+    }
+    if(p>=1)break;
+    await wait(reduced?30:105);
+  }
+  if(!alive())return;
+
+  /* ---- 最後の3ステージ：徐々に苦戦 ---- */
+  if(!skipToFinal){
+    $("speedLines").classList.remove("on");
+    const intro=[
+      `敵の格が変わった…！　<span class="rd">薙ぎ払いが効かなくなってきた。</span>`,
+      `息が上がっている…！　<span class="rd">それでも前へ進む。</span>`,
+      `<span class="rd">満身創痍…！</span>　この先に、死闘が待っている。`
+    ];
+    const heroStartPct=[0.92,0.74,0.48];
+    const enemyDmgPct=[0.18,0.26,0.22];
+    /* 追加スキルで到達が伸びた場合に備え、最後の3ステージは現在のDから作る */
+    const struggle=[D-3,D-2,D-1].map((s,idx)=>({
+      stage:s,enemy:enemyFor(s,D),
+      eMax:Math.round(battle.finalAtk*[3.4,4.8,6.6][idx])
+    }));
+    for(let idx=0;idx<3;idx++){
+      if(!alive())return;
+      if(skipToFinal)break;
+      const st=struggle[idx];
+      setStageUI(st.stage,st.enemy);
+      if(idx===2)$("arena").classList.add("final");
+      heroHp=Math.round(heroMax*heroStartPct[idx]);
+      enemyHp=st.eMax;enemyMaxCur=st.eMax;
+      setHp("hero",heroHp,heroMax);
+      setHp("enemy",enemyHp,enemyMaxCur);
+      $("gaugeFill").style.width=[40,68,92][idx]+"%";
+      $("combo").textContent=`${(st.stage-1).toLocaleString()}連勝！`;
+      log(`STAGE ${st.stage.toLocaleString()}　<span class="rd">${esc(st.enemy.name)}</span>　${intro[idx]}`);
+      beep(196-idx*30,0.35,"sawtooth",0.06,98);
+      await W(950);if(!alive())return;
+      log(`<span class="rd">${esc(st.enemy.name)}</span>の重い一撃！`);
+      await enemyHit(heroMax*enemyDmgPct[idx],{big:idx===2});if(!alive())return;
+      log(`<span class="cy">${esc(hero.name)}</span>の反撃！`);
+      await heroHit(st.eMax*0.45,{crit:idx===1});if(!alive())return;
+      if(idx===2){
+        await specialAttack(0);if(!alive())return;
+      }else{
+        log(`畳みかける！　<span class="hl">あと一撃！</span>`);
+        await heroHit(st.eMax*0.6,{fx:idx===1});if(!alive())return;
+      }
+      $("enemyFig").classList.add("dead");
+      $("combo").textContent=`${st.stage.toLocaleString()}連勝！`;
+      log(`<span class="hl">STAGE ${st.stage.toLocaleString()} 突破！</span>　しかし、傷は深い…`);
+      beep(740+idx*120,0.16,"square",0.05);
+      await W(950);if(!alive())return;
+    }
+  }
+
+  /* ---- 激アツ死闘（数パターン） ---- */
+  if(!alive())return;
+  $("speedLines").classList.remove("on");
+  $("combo").textContent="";
+  const fe=battle.finalEnemy,feMax=battle.finalEnemyMax;
+  setStageUI(D,fe);
+  $("arena").classList.add("final");
+  heroHp=Math.round(heroMax*0.46);
+  enemyHp=feMax;enemyMaxCur=feMax;
+  setHp("hero",heroHp,heroMax);
+  setHp("enemy",enemyHp,feMax);
+  $("gaugeFill").style.width="64%";
+  log(`STAGE ${D.toLocaleString()}　<span class="rd">${esc(fe.name)}</span>が立ちはだかる…！　残された力の全てを燃やす！`);
+  beep(147,0.5,"sawtooth",0.07,73);
+  await W(900);if(!alive())return;
+  const banner=$("finalBanner");
+  banner.textContent="激アツ死闘";
+  banner.classList.remove("on");void banner.offsetWidth;banner.classList.add("on");
+  noiseHit(0.4,0.1);beep(98,0.7,"sawtooth",0.08,49);
+  await W(1500);if(!alive())return;
+
+  const pattern=battle.pattern;
+  if(pattern==="hp1"){
+    log(`<span class="rd">${esc(fe.name)}</span>の先制攻撃！`);
+    await enemyHit(heroMax*0.14);if(!alive())return;
+    log(`<span class="cy">${esc(hero.name)}</span>の反撃！`);
+    await heroHit(feMax*0.24);if(!alive())return;
+    $("gaugeFill").style.width="88%";
+    log(`会心の一撃！　<span class="hl">${esc(fe.name)}がよろめく！</span>`);
+    await heroHit(feMax*0.27,{crit:true});if(!alive())return;
+    log(`<span class="rd">${esc(fe.name)}</span>の渾身の一撃！`);
+    await enemyHit(heroMax*0.16,{big:true});if(!alive())return;
+    await specialAttack(Math.round(feMax*0.04));if(!alive())return;
+    log(`あと一撃…！　<span class="hl">${esc(fe.name)}のHPは残りわずか！</span>`);
+    await W(1100);if(!alive())return;
+    log(`<span class="cy">${esc(hero.name)}</span>、最後の一太刀！`);
+    await heroHit(feMax*0.12,{leaveHp:1});if(!alive())return;
+    log(`<span class="rd">HP1で耐えた！？</span>　${esc(fe.name)}の逆襲が来る…！`);
+    beep(110,0.6,"sawtooth",0.08,55);
+    await W(1200);if(!alive())return;
+    await enemyHit(heroHp+heroMax,{big:true,leaveHp:0});if(!alive())return;
+  }else if(pattern==="clash"){
+    log(`<span class="cy">${esc(hero.name)}</span>の先制攻撃！`);
+    await heroHit(feMax*0.22);if(!alive())return;
+    log(`<span class="rd">${esc(fe.name)}</span>も引かない！`);
+    await enemyHit(heroMax*0.15);if(!alive())return;
+    log(`両者、必殺の構え…！　<span class="hl">相打ち覚悟か！？</span>`);
+    $("gaugeFill").style.width="100%";
+    await W(900);if(!alive())return;
+    await cutin(hero.ability.name);if(!alive())return;
+    await cutin(fe.name+"の最終奥義");if(!alive())return;
+    beep(220,0.7,"sawtooth",0.07,1760);
+    log(`<span class="hl">必殺同士がぶつかり合う！！</span>`);
+    await heroHit(feMax*0.9,{big:true,fx:true,leaveHp:Math.round(feMax*0.06)});if(!alive())return;
+    $("gaugeFill").style.width="0%";
+    await enemyHit(heroHp+heroMax,{big:true,fx:"barrage",leaveHp:0});if(!alive())return;
+    log(`<span class="rd">相打ち…！</span>　しかし立っていたのは${esc(fe.name)}だけだった。`);
+    await W(1100);if(!alive())return;
+  }else if(pattern==="finalForm"){
+    log(`<span class="cy">${esc(hero.name)}</span>の猛攻！`);
+    await heroHit(feMax*0.30);if(!alive())return;
+    log(`<span class="rd">${esc(fe.name)}</span>の反撃！`);
+    await enemyHit(heroMax*0.14);if(!alive())return;
+    await specialAttack(0);if(!alive())return;
+    $("enemyFig").classList.add("dead");
+    log(`<span class="hl">倒した！</span>　STAGE ${D.toLocaleString()}突破か！？`);
+    beep(880,0.16,"square",0.05);setTimeout(()=>beep(1320,0.22,"square",0.05),140);
+    await W(1400);if(!alive())return;
+    banner.textContent="最終形態";
+    banner.classList.remove("on");void banner.offsetWidth;banner.classList.add("on");
+    noiseHit(0.5,0.12);beep(73,0.9,"sawtooth",0.09,36);
+    await W(1300);if(!alive())return;
+    const ef=$("enemyFig");
+    ef.innerHTML=enemySVG("demon","#ff5ad2");
+    ef.className="fighter boss transformed";
+    enemyMaxCur=Math.round(feMax*1.6);enemyHp=enemyMaxCur;
+    setHp("enemy",enemyHp,enemyMaxCur);
+    $("enemyHpName").textContent="真・"+fe.name;
+    log(`<span class="rd">${esc(fe.name)}が最終形態へ変貌した！！</span>　格が、桁違いだ…！`);
+    await W(1000);if(!alive())return;
+    await enemyHit(heroMax*0.22,{big:true,fx:"warp"});if(!alive())return;
+    log(`<span class="cy">${esc(hero.name)}</span>も必死に食らいつく！`);
+    await heroHit(enemyMaxCur*0.18,{crit:true});if(!alive())return;
+    log(`<span class="rd">届かない…！</span>　最終形態の圧倒的な力！`);
+    await W(800);if(!alive())return;
+    await enemyHit(heroHp+heroMax,{big:true,fx:"barrage",leaveHp:0});if(!alive())return;
+  }else if(pattern==="timeout"){
+    log(`<span class="rd">制限時間の呪いが発動！</span>　10秒以内に倒さなければ終わる！`);
+    $("combo").textContent="残り 10.0秒";
+    beep(1175,0.2,"square",0.06);
+    await W(1000);if(!alive())return;
+    $("combo").textContent="残り 7.0秒";
+    log(`急げ！　<span class="cy">${esc(hero.name)}</span>の猛攻！`);
+    await heroHit(feMax*0.28);if(!alive())return;
+    $("combo").textContent="残り 4.0秒";
+    log(`<span class="rd">${esc(fe.name)}</span>は時間稼ぎに徹している！`);
+    await enemyHit(heroMax*0.12);if(!alive())return;
+    $("combo").textContent="残り 1.0秒";
+    await specialAttack(Math.round(feMax*0.08));if(!alive())return;
+    log(`あと一撃…！　<span class="hl">間に合うか！？</span>`);
+    $("heroFig").classList.add("lunge-r");
+    await W(900);if(!alive())return;
+    $("combo").textContent="残り 0.0秒";
+    flashArena();shakeArena();noiseHit(0.4,0.11);
+    log(`<span class="rd">時間切れ！！</span>　呪いが${esc(hero.name)}を蝕む…！`);
+    beep(110,0.8,"sawtooth",0.08,55);
+    await W(1100);if(!alive())return;
+    $("heroFig").classList.remove("lunge-r");
+    await enemyHit(heroHp+heroMax,{big:true,fx:"warp",leaveHp:0});if(!alive())return;
+    $("combo").textContent="";
+  }else if(pattern==="armyWipe"){
+    log(`<span class="cy">${esc(hero.name)}</span>、援軍を召喚！　数の力で押し切る！`);
+    spawnFx(hero.ability.effect==="cavalry"?"cavalry":"soldiers");
+    beep(523,0.16,"square",0.05);setTimeout(()=>beep(784,0.2,"square",0.05),140);
+    await W(1000);if(!alive())return;
+    await heroHit(feMax*0.26,{fx:true});if(!alive())return;
+    log(`<span class="rd">${esc(fe.name)}の全体攻撃！！</span>`);
+    spawnFx("barrage");spawnFx("flame");
+    await enemyHit(heroMax*0.18,{big:true});if(!alive())return;
+    log(`<span class="rd">援軍、全滅…！</span>　${esc(hero.name)}は孤立した。`);
+    await W(1100);if(!alive())return;
+    log(`それでも立って戦う！　<span class="hl">会心の一撃！</span>`);
+    await heroHit(feMax*0.30,{crit:true});if(!alive())return;
+    await enemyHit(heroMax*0.14);if(!alive())return;
+    await specialAttack(Math.round(feMax*0.05));if(!alive())return;
+    log(`あと少し…！　しかし、もう体が動かない…`);
+    await W(1100);if(!alive())return;
+    await enemyHit(heroHp+heroMax,{big:true,leaveHp:0});if(!alive())return;
+  }else{ /* weakness */
+    log(`<span class="rd">${esc(fe.name)}</span>が不敵に笑う。「お前の弱点は見抜いた」`);
+    await W(1100);if(!alive())return;
+    log(`弱点：<span class="rd">${esc(WEAKS[hero.minStat])}</span>――名前そのものが、弱点を刻んでいた！`);
+    await W(1100);if(!alive())return;
+    log(`<span class="cy">${esc(hero.name)}</span>の反撃！`);
+    await heroHit(feMax*0.24);if(!alive())return;
+    await enemyHit(heroMax*0.20,{big:true,tag:"弱点！"});if(!alive())return;
+    log(`怯むな！　<span class="hl">会心の一撃！</span>`);
+    await heroHit(feMax*0.26,{crit:true});if(!alive())return;
+    await specialAttack(Math.round(feMax*0.09));if(!alive())return;
+    log(`あと一撃…！　しかし<span class="rd">${esc(fe.name)}</span>は弱点を狙い続けていた。`);
+    await W(1100);if(!alive())return;
+    await enemyHit(heroHp+heroMax,{big:true,tag:"弱点看破",leaveHp:0});if(!alive())return;
+  }
+
+  $("heroFig").classList.add("fallen");
+  $("combo").textContent="";
+  shakeArena();flashArena();noiseHit(0.5,0.12);
+  log(`<span class="rd">${esc(hero.name)}、力尽きた…</span>　しかし、その戦いは伝説になった。`);
+  beep(392,0.5,"sine",0.06,196);
+  await W(1900);if(!alive())return;
+  showResult();
+}
+
+/* ================= result ================= */
+function showResult(){
+  const cleared=battle.cleared,ds=battle.deathStage;
+  const isRecord=ds>sessionBest;
+  if(isRecord)sessionBest=ds;
+  attempts.push({name:hero.name,epithet:hero.epithet,stage:ds,cleared,power:hero.power,rarity:hero.rarity.code});
+  attempts.sort((a,b)=>b.stage-a.stage||b.power-a.power);
+  setAura(hero.rarity.color);
+  const skills=battle.skills||[];
+  const skillText=skills.length?`追加スキル「${skills.map(s=>esc(s.name)).join("」「")}」を獲得し、到達を伸ばした。`:"";
+  const detailText=battle.defeated
+    ?`${cleared.toLocaleString()}ステージ突破。${battle.closeCleared?`途中の接戦を${battle.closeCleared}回乗り越えたが、`:""}STAGE ${ds.toLocaleString()}「${esc(battle.defeated.enemyName)}」との接戦で応援${battle.defeated.cheer}回、あと${15-battle.defeated.cheer}回届かず敗北。${skillText}`
+    :`${cleared.toLocaleString()}ステージ突破。${battle.closeCleared?`途中の接戦を${battle.closeCleared}回ギリギリで乗り越え、`:""}STAGE ${ds.toLocaleString()}「${esc(battle.finalEnemy.name)}」との激アツ死闘【${esc(battle.patternInfo.label)}】。${esc(battle.patternInfo.result(hero,battle.finalEnemy))}${skillText}`;
+  $("resultCard").innerHTML=`<div class="hero-card pop" style="--aura:${hero.rarity.color}">
+    <span class="rarity-stamp">${hero.rarity.code}</span>
+    <span class="rarity-label">${hero.rarity.label}</span>
+    <div class="aura-name">${auraNameHTML(hero.name)}</div>
+    <p class="epithet">「${esc(hero.epithet)}」</p>
+    <div class="result-stage"><span class="lb">到達ステージ</span>
+      <span class="big">${ds}</span><span class="unit"> STAGE</span></div>
+    <p class="result-title">称号：${esc(titleFor(cleared))}</p>
+    ${isRecord&&attempts.length>1?`<span class="new-record">自己ベスト更新！</span>`:""}
+    <p class="result-detail">${detailText}</p>
+    <div class="tag-row">
+      <span class="tag">属性 <b style="color:${hero.elementColor}">${esc(hero.element)}</b></span>
+      <span class="tag">必殺技 <span class="y">${esc(hero.ability.name)}</span></span>
+      <span class="tag">戦闘力 <b>${hero.power.toLocaleString()}</b></span>
+      ${battle.defeated
+        ?`<span class="tag">結末 <span class="y">接戦敗北</span></span>`
+        :`<span class="tag">死闘 <span class="y">${esc(battle.patternInfo.label)}</span></span>`}
+      ${skills.length?`<span class="tag">追加スキル <span class="y">${skills.length}個</span></span>`:""}
+    </div>
+    <div class="mini-stats">${STAT_DEFS.map(d=>`<div><span class="lb">${d.label}</span><span class="vl" style="color:${d.color}">${hero.stats[d.key]}</span></div>`).join("")}</div>
+  </div>`;
+  show("screen-result");
+  animateStatBars($("resultCard"));
+  $("copyDone").textContent="";
+  renderRanking($("resultRankingBox"),$("resultRankingList"));
+  updateBestLine();
+  beep(784,0.16,"square",0.05);setTimeout(()=>beep(1046,0.16,"square",0.05),150);
+  setTimeout(()=>beep(1318,0.3,"square",0.05),300);
+}
+function renderRanking(box,list){
+  if(!attempts.length){box.hidden=true;return}
+  box.hidden=false;
+  list.innerHTML=attempts.slice(0,8).map((a,idx)=>`
+    <div class="rank-row"><span class="pos">${idx+1}位</span>
+      <span class="nm">${esc(a.name)}<span class="ep">「${esc(a.epithet)}」 ${a.rarity}</span></span>
+      <span class="st">STAGE ${a.stage.toLocaleString()}</span></div>`).join("");
+}
+function updateBestLine(){
+  $("bestLine").innerHTML=sessionBest
+    ?`今回の最高記録：<b>STAGE ${sessionBest.toLocaleString()}</b>`
+    :"";
+  renderRanking($("rankingBox"),$("rankingList"));
+}
+
+/* ================= events ================= */
+$("startBtn").addEventListener("click",startAnalysis);
+$("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")startAnalysis()});
+/* 開発者イースターエッグ演出：白がふわーんとフェードイン→神様の言葉→じゃあの→死亡日時→白フェードアウトで元の画面へ */
+let devEggRunning=false,devEggSkip=false,devEggWaiters=[];
+async function playDevEgg(){
+  if(devEggRunning)return;
+  devEggRunning=true;devEggSkip=false;devEggWaiters=[];
+  $("nameInput").blur();
+  const egg=$("devEgg");
+  const scale=reduced?0.16:1;
+  const step=ms=>devEggSkip?Promise.resolve():new Promise(res=>{
+    const t=setTimeout(res,ms*scale);
+    devEggWaiters.push(()=>{clearTimeout(t);res()});
+  });
+  ["devLine1","devLine2","devLine3","devBye","devDeath"].forEach(id=>$(id).classList.remove("show","gone"));
+  egg.classList.add("on");
+  void egg.offsetWidth;
+  egg.style.transitionDuration=(reduced?0.3:2.2)+"s";
+  egg.classList.add("white");
+  beep(392,2.6,"sine",0.032,523.25);
+  await step(2700); /* 真っ白になるまで＋ひと呼吸 */
+  if(!devEggSkip){
+    for(const [id,freq] of [["devLine1",523.25],["devLine2",587.33],["devLine3",783.99]]){
+      $(id).classList.add("show");
+      beep(freq,1.9,"sine",0.028);
+      await step(1800);
+      if(devEggSkip)break;
+    }
+  }
+  if(!devEggSkip){
+    await step(1500); /* 三行そろって静止 */
+    ["devLine1","devLine2","devLine3"].forEach(id=>$(id).classList.add("gone"));
+    await step(1600);
+  }
+  if(!devEggSkip){
+    $("devBye").classList.add("show");
+    beep(440,1.7,"sine",0.028,415.3);
+    await step(2300);
+    $("devBye").classList.add("gone");
+    await step(1300);
+  }
+  if(!devEggSkip){
+    const now=new Date(),pad=n=>String(n).padStart(2,"0");
+    $("devDeathTime").textContent=
+      `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    $("devDeath").classList.add("show");
+    beep(196,2.8,"sine",0.042);beep(98,2.8,"sine",0.038);
+    await step(3100);
+  }
+  /* 白をフェードアウトして元の画面に戻る（タップで飛ばした時は少し速く） */
+  const outSec=reduced?0.3:(devEggSkip?0.8:2.0);
+  egg.style.transitionDuration=outSec+"s";
+  egg.classList.remove("white");
+  await wait(outSec*1000+80);
+  egg.classList.remove("on");
+  devEggRunning=false;
+}
+$("devEgg").addEventListener("click",()=>{
+  devEggSkip=true;
+  devEggWaiters.splice(0).forEach(f=>f());
+});
+$("goBattleBtn").addEventListener("click",playBattle);
+$("cheerBtn").addEventListener("pointerdown",e=>{e.preventDefault();cheerTap()});
+$("cheerBtn").addEventListener("keydown",e=>{
+  if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();cheerTap()}
+});
+$("cheerBtn").addEventListener("contextmenu",e=>e.preventDefault());
+$("backHomeBtn").addEventListener("click",()=>{show("screen-home");$("nameInput").focus()});
+$("retryBtn").addEventListener("click",()=>{
+  show("screen-home");
+  $("nameInput").value="";
+  $("nameInput").focus();
+});
+$("speedBtn").addEventListener("click",()=>{
+  speedMul=speedMul>=3?1:speedMul+1;
+  $("speedBtn").textContent="速度 ×"+speedMul;
+});
+$("skipBtn").addEventListener("click",()=>{
+  skipToFinal=true;
+  $("skipBtn").textContent="死闘へ移動中…";
+  setTimeout(()=>$("skipBtn").textContent="死闘へスキップ",1200);
+});
+$("soundBtn").addEventListener("click",()=>{
+  soundOn=!soundOn;
+  $("soundBtn").textContent=soundOn?"音 ON":"音 OFF";
+  if(soundOn)beep(880,0.1,"square",0.04);
+});
+$("copyBtn").addEventListener("click",async()=>{
+  const ending=battle.defeated?`接戦敗北（応援${battle.defeated.cheer}回）`:`死闘【${battle.patternInfo.label}】`;
+  const skillPart=(battle.skills&&battle.skills.length)?`／追加スキル${battle.skills.length}個獲得`:"";
+  const text=`【名前バトル】\n「${hero.name}」は${hero.rarity.code}「${hero.epithet}」として出撃し、${battle.cleared.toLocaleString()}ステージ突破、STAGE ${battle.deathStage.toLocaleString()}まで到達！\n称号：${titleFor(battle.cleared)}／${ending}${skillPart}／戦闘力${hero.power.toLocaleString()}\n名前を書くだけで強さが決まるゲーム、あなたの名前は何ステージ進める？\n#名前バトル`;
+  try{
+    await navigator.clipboard.writeText(text);
+    $("copyDone").textContent="コピーしました。そのまま貼って共有できます。";
+  }catch(e){
+    const ta=document.createElement("textarea");
+    ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");$("copyDone").textContent="コピーしました。そのまま貼って共有できます。"}
+    catch(_){$("copyDone").textContent="コピーできませんでした。結果カードをスクショして共有してください。"}
+    ta.remove();
+  }
+});
+updateBestLine();
+</script>
+</body>
+</html>
