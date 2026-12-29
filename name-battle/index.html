@@ -3033,7 +3033,7 @@ $("soundBtn").addEventListener("click",()=>{
 $("copyBtn").addEventListener("click",async()=>{
   const ending=battle.defeated?`接戦敗北（応援${battle.defeated.cheer}回）`:`死闘【${battle.patternInfo.label}】`;
   const skillPart=(battle.skills&&battle.skills.length)?`／追加スキル${battle.skills.length}個獲得`:"";
-  const text=`【名前バトル】\n「${hero.name}」は${hero.rarity.code}「${hero.epithet}」として出撃し、${battle.cleared.toLocaleString()}ステージ突破、STAGE ${battle.deathStage.toLocaleString()}まで到達！\n称号：${titleFor(battle.cleared)}／${ending}${skillPart}／戦闘力${hero.power.toLocaleString()}\n名前を書くだけで強さが決まるゲーム、あなたの名前は何ステージ進める？\n#名前バトル`;
+  const text=`【名前バトル】\n「${hero.name}」は${hero.rarity.code}「${hero.epithet}」として出撃し、${battle.cleared.toLocaleString()}ステージ突破、STAGE ${battle.deathStage.toLocaleString()}まで到達！\n称号：${titleFor(battle.cleared)}／${ending}${skillPart}／戦闘力${hero.power.toLocaleString()}\n名前を書くだけで強さが決まるゲーム、あなたの名前は何ステージ進める？\nhttps://amata2110.github.io/Amata-Web-games/name-battle/\n#名前バトル`;
   try{
     await navigator.clipboard.writeText(text);
     $("copyDone").textContent="コピーしました。そのまま貼って共有できます。";
