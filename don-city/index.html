@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f2c94c">
+<title>連鎖都市 — AMATA</title>
+<style>
+:root{--yellow:#f2c94c;--ink:#172431}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#172431;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:var(--ink);touch-action:manipulation}
+button{font:inherit;font-weight:950;color:#000;background:var(--yellow);border:3px solid var(--ink);border-radius:9px;box-shadow:3px 4px 0 var(--ink);padding:13px 20px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 2px 0 var(--ink)}
+#app{width:min(100%,480px);height:100%;height:100dvh;margin:auto;display:flex;flex-direction:column;background:#f8edcf;border-left:3px solid var(--ink);border-right:3px solid var(--ink);position:relative}
+header{padding:calc(9px + env(safe-area-inset-top)) 12px 9px;background:var(--yellow);border-bottom:3px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2}
+h1{font-size:25px;font-weight:1000;letter-spacing:-1px;margin:0;line-height:1}
+.brand{font-size:9px;font-weight:900;letter-spacing:2px;margin-top:5px}
+.chain{text-align:right;font-size:11px;font-weight:900}
+.chain strong{font-size:29px;line-height:1;display:block;font-style:italic}
+#arena{flex:1;min-height:0;position:relative;overflow:hidden;background:#c9d8ce}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#status{position:absolute;top:8px;left:9px;right:9px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}
+.badge{background:#fff9e9;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);padding:5px 9px;font-size:12px;font-weight:950}
+#timer{font-variant-numeric:tabular-nums}
+footer{padding:9px 12px calc(10px + env(safe-area-inset-bottom));border-top:3px solid var(--ink);background:#fff6dc}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#shots{display:flex;gap:7px}
+.shot{width:38px;height:34px;display:grid;place-items:center;background:var(--yellow);border:2px solid var(--ink);font-weight:950;box-shadow:2px 2px 0 var(--ink)}
+.shot.used{background:#d5d1c6;color:#777;box-shadow:none;transform:translateY(2px)}
+#hint{font-size:11px;font-weight:850;text-align:right}
+.meter{height:8px;background:#d7d4c9;border:2px solid var(--ink);margin-top:10px}
+#fill{height:100%;width:0;background:#f27b44;transition:width .25s}
+.overlay{position:absolute;inset:0;z-index:5;background:#172431a6;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.overlay[hidden]{display:none}
+.card{width:100%;max-width:360px;background:#fff8e5;border:4px solid var(--ink);box-shadow:7px 8px 0 var(--ink);padding:24px 20px;transform:rotate(-1deg);max-height:94%;overflow:auto}
+.kicker{font-size:11px;font-weight:950;letter-spacing:2px}
+.card h2{margin:10px 0 16px;font-size:34px;line-height:1.18;font-weight:1000;letter-spacing:-1px}
+.card p{font-size:13px;line-height:1.9;font-weight:750}
+.card button{width:100%;margin-top:12px}
+.tag{display:inline-block;background:var(--yellow);padding:5px 9px;border:2px solid var(--ink);font-size:11px;font-weight:900}
+#grade{font-size:29px}
+#rate{font-size:62px;line-height:1.1;font-weight:1000;letter-spacing:-3px}
+#rate small{font-size:24px;letter-spacing:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.stat{border:2px solid var(--ink);padding:9px;background:#fff}
+.stat span{font-size:10px;display:block;font-weight:850}
+.stat strong{font-size:21px}
+table{border-collapse:collapse;width:100%;font-size:12px;text-align:right}
+th,td{padding:7px 4px;border-bottom:1px solid #b5afa1}
+th:first-child,td:first-child{text-align:left}
+.secondary{background:#fff!important}
+.credit{text-align:center;font-size:9px;letter-spacing:2px;margin-top:16px}
+@media(max-height:650px){.card{padding:16px}.card h2{font-size:28px;margin:8px 0}.card p{font-size:12px}#rate{font-size:48px}header{padding-top:7px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+<div><h1>連鎖都市</h1><div class="brand">CHAIN CITY / AMATA</div></div>
+<div class="chain">CHAIN REACTION<strong id="chain">0 CHAIN</strong></div>
+</header>
+<div id="arena">
+<canvas id="city" aria-label="街をタップして爆発を起こすゲーム"></canvas>
+<div id="status"><div class="badge">破壊 <span id="damage">0</span>%</div><div class="badge" id="timer">60.0 秒</div></div>
+</div>
+<footer>
+<div class="bottom"><div id="shots"><span class="shot">1</span><span class="shot">2</span><span class="shot">3</span></div><div id="hint">光の群れをねらってタップ<br>3発 / 60秒</div></div>
+<div class="meter"><div id="fill"></div></div>
+</footer>
+<div class="overlay" id="intro">
+<div class="card">
+<div class="kicker">DAYTIME DESTRUCTION</div>
+<h2>たった3発。<br>街ごと、連鎖。</h2>
+<span class="tag">108棟 × 30個の光 × 60秒</span>
+<p>街をタップすると爆発。<br>漂う光に爆風が届けば、遅れて誘爆！<br>各所で集まり、散らばる群れをねらおう。</p>
+<p>時間切れでも、始まった連鎖は最後まで。</p>
+<button id="start">街へ飛び込む！</button>
+<div class="credit">CREATED BY AMATA</div>
+</div>
+</div>
+<div class="overlay" id="result" hidden>
+<div class="card">
+<div class="kicker">CITY DAMAGE REPORT</div>
+<h2 id="grade"></h2>
+<div id="rate"></div>
+<div class="stats"><div class="stat"><span>破壊した建物</span><strong id="buildingsResult"></strong></div><div class="stat"><span>誘爆した光</span><strong id="orbsResult"></strong></div></div>
+<table><thead><tr><th>タップ</th><th>破壊棟数</th><th>誘爆数</th></tr></thead><tbody id="shotResults"></tbody></table>
+<button id="copy">結果をコピー</button>
+<button class="secondary" id="restart">もう一度あそぶ</button>
+<div class="credit">CREATED BY AMATA</div>
+</div>
+</div>
+</main>
+<script>
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id);
+const canvas=$("city"),ctx=canvas.getContext("2d");
+const W=390,H=660,TAU=Math.PI*2;
+let view={w:1,h:1,scale:1,x:0,y:0},buildings=[],orbs=[],blasts=[],particles=[],words=[];
+let state="intro",shots=[],pending=[],destroyed=0,triggered=0,remaining=60;
+let last=performance.now(),gameTime=0,nextBatch=0,shake=0,report="",endAt=0;
+const random=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const colors=["#eea27e","#f1d17b","#90bec0","#a8bbd1","#d8a9ab","#a8c69a"];
+function resize(){
+ const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);
+ view.w=r.width;view.h=r.height;view.scale=Math.min(r.width/W,r.height/H);
+ view.x=(r.width-W*view.scale)/2;view.y=(r.height-H*view.scale)/2;
+ ctx.setTransform(d,0,0,d,0,0);
+}
+new ResizeObserver(resize).observe($("arena"));
+function setup(){
+ buildings=[];orbs=[];blasts=[];particles=[];words=[];shots=[];pending=[];
+ destroyed=0;triggered=0;remaining=60;gameTime=0;nextBatch=0;shake=0;endAt=0;
+ for(let row=0;row<12;row++)for(let col=0;col<9;col++){
+  const x=12+col*41,y=43+row*48;
+  buildings.push({x:x+random(0,3),y:y+random(0,3),w:random(24,30),h:random(28,35),
+   color:colors[Math.floor(random(0,colors.length))],dead:false,roof:Math.random(),seed:random(0,100)});
+ }
+ for(let i=0;i<30;i++){
+  const angle=random(0,TAU),speed=random(16,31);
+  orbs.push({x:random(15,W-15),y:random(35,H-20),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+   speed,phase:random(0,TAU),frequency:random(.38,.95),turn:random(-.6,.6),state:"free",tail:[],tailClock:0});
+ }
+ $("chain").textContent="0 CHAIN";$("damage").textContent="0";$("fill").style.width="0%";
+ $("timer").textContent="60.0 秒";$("hint").innerHTML="光の群れをねらってタップ<br>3発 / 60秒";
+ document.querySelectorAll(".shot").forEach(e=>e.classList.remove("used"));
+}
+function start(){
+ setup();state="playing";last=performance.now();$("intro").hidden=true;$("result").hidden=true;
+}
+$("start").onclick=start;$("restart").onclick=start;
+function circleRect(x,y,r,b){
+ const dx=x-clamp(x,b.x,b.x+b.w),dy=y-clamp(y,b.y,b.y+b.h);
+ return dx*dx+dy*dy<=r*r;
+}
+function reserve(o,root){
+ if(o.state!=="free")return;
+ o.state="queued";o.root=root;
+ pending.push({orb:o,root,ready:gameTime+random(.17,.32)});
+ if(pending.length===1)nextBatch=Math.max(nextBatch,gameTime+.18);
+}
+function explode(x,y,root,isOrb){
+ const r=random(54,82),s=shots[root];
+ if(isOrb){triggered++;s.chain++}
+ const n=s.chain;
+ const level=n>=12?3:n>=6?2:n>=2?1:0;
+ const text=["ドン！","ドドン！","ズドドン！！","ドッカーン！！！"][level];
+ blasts.push({x,y,r,age:0,life:.65,root,hit:new Set()});
+ shake=Math.max(shake,3+level*1.4);
+ if(!isOrb||gameTime-s.lastWord>.24){
+  words.push({x:clamp(x,80,W-80),y:clamp(y-22,65,H-45),text,age:0,life:.85,level,angle:random(-.15,.15)});
+  s.lastWord=gameTime;
+ }
+ for(let i=0;i<5;i++){
+  const a=random(0,TAU),v=random(35,100);
+  particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,age:0,life:random(.3,.6),size:random(2,4)});
+ }
+ $("chain").textContent=triggered+" CHAIN";
+ $("hint").innerHTML="第"+(root+1)+"発： "+n+" 誘爆<br>"+(state==="draining"?"連鎖が終わるまで見届けよう":"残り "+(3-shots.length)+" 発");
+}
+canvas.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ if(state!=="playing"||shots.length>=3||remaining<=0)return;
+ const rect=canvas.getBoundingClientRect();
+ const x=(e.clientX-rect.left-view.x)/view.scale,y=(e.clientY-rect.top-view.y)/view.scale;
+ if(x<0||x>W||y<0||y>H)return;
+ const root=shots.length;
+ shots.push({buildings:0,chain:0,lastWord:-10});
+ document.querySelectorAll(".shot")[root].classList.add("used");
+ explode(x,y,root,false);
+ if(shots.length===3){state="draining";$("hint").innerHTML="3発、発射完了！<br>連鎖を見届けよう"}
+});
+function updateOrbs(dt){
+ const forces=orbs.map(o=>{
+  if(o.state!=="free")return null;
+  let ax=0,ay=0;
+  const localMood=Math.sin(gameTime*o.frequency+o.phase);
+  for(const q of orbs){
+   if(q===o||q.state!=="free")continue;
+   const dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy);
+   if(d<.01||d>98)continue;
+   let force;
+   if(d<19)force=-42*(1-d/19);
+   else force=(localMood*19+4)*(1-d/105);
+   ax+=dx/d*force;ay+=dy/d*force;
+   ax+=(q.vx-o.vx)*.035;ay+=(q.vy-o.vy)*.035;
+  }
+  const turn=Math.sin(gameTime*.61+o.phase)*.65+Math.sin(gameTime*1.13+o.phase*2)*.3+o.turn*.18;
+  ax+=-o.vy*turn;ay+=o.vx*turn;
+  const margin=45;
+  if(o.x<margin)ax+=(margin-o.x)*1.5;
+  if(o.x>W-margin)ax-=(o.x-W+margin)*1.5;
+  if(o.y<margin)ay+=(margin-o.y)*1.5;
+  if(o.y>H-margin)ay-=(o.y-H+margin)*1.5;
+  return {ax,ay};
+ });
+ orbs.forEach((o,i)=>{
+  if(o.state==="spent")return;
+  if(o.state==="free"){
+   o.vx+=forces[i].ax*dt;o.vy+=forces[i].ay*dt;
+   const speed=Math.hypot(o.vx,o.vy)||1;
+   const target=o.speed*(1+.2*Math.sin(gameTime*.8+o.phase));
+   const adjusted=speed+(target-speed)*Math.min(1,dt*2);
+   o.vx=o.vx/speed*clamp(adjusted,9,43);o.vy=o.vy/speed*clamp(adjusted,9,43);
+   o.x+=o.vx*dt;o.y+=o.vy*dt;
+   if(o.x<7||o.x>W-7){o.x=clamp(o.x,7,W-7);o.vx*=-1}
+   if(o.y<12||o.y>H-8){o.y=clamp(o.y,12,H-8);o.vy*=-1}
+  }
+  o.tailClock+=dt;
+  if(o.tailClock>.055){o.tailClock=0;o.tail.push({x:o.x,y:o.y});if(o.tail.length>9)o.tail.shift()}
+ });
+}
+function update(dt,wallDt){
+ gameTime+=dt;updateOrbs(dt);
+ if(state==="playing"||state==="draining"){
+  remaining=Math.max(0,remaining-wallDt);
+  $("timer").textContent=remaining.toFixed(1)+" 秒";
+  if(remaining<=0&&state==="playing"){
+   state="draining";$("hint").innerHTML="タイムアップ！<br>連鎖は最後まで";
+  }
+  if(pending.length&&gameTime>=nextBatch){
+   const count=Math.random()<.5?2:3;
+   let fired=0;
+   for(let i=0;i<pending.length&&fired<count;){
+    if(pending[i].ready>gameTime){i++;continue}
+    const p=pending.splice(i,1)[0];
+    p.orb.state="spent";explode(p.orb.x,p.orb.y,p.root,true);fired++;
+   }
+   nextBatch=gameTime+random(.18,.27);
+  }
+ }
+ for(const b of blasts){
+  b.age+=dt;
+  const radius=b.r*Math.min(1,b.age/.22);
+  for(let i=0;i<buildings.length;i++){
+   const house=buildings[i];
+   if(house.dead||b.hit.has(i)||!circleRect(b.x,b.y,radius,house))continue;
+   b.hit.add(i);house.dead=true;destroyed++;shots[b.root].buildings++;
+   const pct=Math.round(destroyed/buildings.length*100);
+   $("damage").textContent=pct;$("fill").style.width=pct+"%";
+  }
+  if(b.age<=.35)for(const o of orbs){
+   if(o.state==="free"&&Math.hypot(o.x-b.x,o.y-b.y)<=radius+4)reserve(o,b.root);
+  }
+ }
+ blasts=blasts.filter(b=>b.age<b.life);
+ for(const p of particles){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=75*dt}
+ particles=particles.filter(p=>p.age<p.life);
+ words.forEach(w=>w.age+=dt);words=words.filter(w=>w.age<w.life);
+ shake*=Math.exp(-dt*9);
+ if(state==="draining"&&!pending.length&&!blasts.length&&!words.length){
+  if(!endAt)endAt=gameTime+.4;
+  if(gameTime>=endAt)finish();
+ }else endAt=0;
+}
+function finish(){
+ state="result";
+ const exact=destroyed/buildings.length*100,pct=Math.round(exact);
+ const grade=exact>=90?"文明崩壊級":exact>=70?"壊滅級":exact>=50?"大規模災害":exact>=30?"市街地災害":"小規模火災";
+ $("grade").textContent=grade;$("rate").innerHTML=pct+"<small>% 破壊</small>";
+ $("buildingsResult").textContent=destroyed+" / 108 棟";$("orbsResult").textContent=triggered+" / 30 個";
+ $("shotResults").innerHTML=Array.from({length:3},(_,i)=>{
+  const s=shots[i];return "<tr><td>第"+(i+1)+"発"+(s?"":"（未使用）")+"</td><td>"+(s?s.buildings:"—")+"</td><td>"+(s?s.chain:"—")+"</td></tr>";
+ }).join("");
+ report="【連鎖都市】\n災害級："+grade+"\n破壊率："+pct+"%\n破壊棟数："+destroyed+"/108棟\n誘爆数："+triggered+"/30個\n"+
+ Array.from({length:3},(_,i)=>shots[i]?"第"+(i+1)+"発："+shots[i].buildings+"棟 / "+shots[i].chain+"誘爆":"第"+(i+1)+"発：未使用").join("\n")+"\nCreated by AMATA";
+ $("copy").textContent="結果をコピー";$("result").hidden=false;
+}
+$("copy").onclick=async()=>{
+ try{
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(report);
+  else{
+   const t=document.createElement("textarea");t.value=report;t.style.cssText="position:fixed;left:0;top:0;opacity:0;font-size:16px";
+   document.body.appendChild(t);t.focus();t.select();t.setSelectionRange(0,t.value.length);
+   const ok=document.execCommand("copy");t.remove();if(!ok)throw Error();
+  }
+  $("copy").textContent="コピーしました！";
+ }catch{window.prompt("結果を選択してコピー",report)}
+};
+function drawBuilding(b){
+ const {x,y,w,h}=b;
+ if(b.dead){
+  ctx.fillStyle="#aba69a";ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle="#776d61";ctx.lineWidth=1;ctx.strokeRect(x+2,y+2,w-4,h-4);
+  ctx.fillStyle="#746e65";
+  for(let i=0;i<4;i++){
+   const rx=x+3+((b.seed*7+i*11)%(w-9)),ry=y+3+((b.seed*3+i*7)%(h-9));
+   ctx.fillRect(rx,ry,4+i%2,3+i%3);
+  }
+  ctx.strokeStyle="#4c4b46";ctx.beginPath();ctx.moveTo(x+4,y+h-5);ctx.lineTo(x+w*.5,y+h*.5);ctx.lineTo(x+w-4,y+h-8);ctx.stroke();
+  return;
+ }
+ ctx.fillStyle="#31435345";ctx.fillRect(x+4,y+5,w,h);
+ ctx.fillStyle="#56606c";ctx.fillRect(x,y+3,w,h);
+ ctx.fillStyle=b.color;ctx.fillRect(x,y,w,h-3);
+ ctx.strokeStyle="#263c45";ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h-3);
+ ctx.fillStyle="#ffffff55";ctx.fillRect(x+2,y+2,w-4,3);
+ ctx.strokeStyle="#263c4550";ctx.lineWidth=1;ctx.strokeRect(x+4,y+6,w-8,h-14);
+ if(b.roof>.4){
+  ctx.fillStyle="#e9eddf";ctx.fillRect(x+7,y+9,9,8);
+  ctx.strokeStyle="#52626b";ctx.strokeRect(x+7,y+9,9,8);
+  ctx.beginPath();ctx.moveTo(x+9,y+11);ctx.lineTo(x+14,y+15);ctx.moveTo(x+14,y+11);ctx.lineTo(x+9,y+15);ctx.stroke();
+ }else{
+  ctx.fillStyle="#59818a";ctx.fillRect(x+6,y+9,w-12,7);
+  ctx.fillStyle="#a9d9d4";ctx.fillRect(x+7,y+10,w-14,2);
+ }
+}
+function draw(){
+ const d=Math.min(devicePixelRatio||1,2);
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,view.w,view.h);
+ ctx.fillStyle="#afc7b6";ctx.fillRect(0,0,view.w,view.h);
+ ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.scale,view.scale);
+ ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+ if(shake>.1)ctx.translate(random(-shake,shake),random(-shake,shake));
+ ctx.fillStyle="#bdcbc3";ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#859da3";ctx.fillRect(0,25,W,605);
+ ctx.strokeStyle="#dfebd3";ctx.lineWidth=1;ctx.setLineDash([5,8]);
+ for(let col=0;col<10;col++){
+  const x=7+col*41;ctx.beginPath();ctx.moveTo(x,27);ctx.lineTo(x,628);ctx.stroke();
+ }
+ for(let row=0;row<13;row++){
+  const y=36+row*48;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+ }
+ ctx.setLineDash([]);
+ ctx.fillStyle="#609c78";
+ for(let i=0;i<17;i++){
+  ctx.beginPath();ctx.arc(12+i*23,645,5,0,TAU);ctx.fill();
+  ctx.fillStyle="#83b98a";ctx.beginPath();ctx.arc(10+i*23,643,3,0,TAU);ctx.fill();ctx.fillStyle="#609c78";
+ }
+ buildings.forEach(drawBuilding);
+ ctx.fillStyle="#2f4c5d";ctx.font="900 9px system-ui";ctx.fillText("AMATA CITY  /  DAY 01",12,17);
+ for(const o of orbs){
+  if(o.state==="spent")continue;
+  ctx.lineCap="round";
+  for(let i=1;i<o.tail.length;i++){
+   ctx.strokeStyle="rgba(255,90,90,"+(i/o.tail.length*.4)+")";ctx.lineWidth=1+i/o.tail.length*3;
+   ctx.beginPath();ctx.moveTo(o.tail[i-1].x,o.tail[i-1].y);ctx.lineTo(o.tail[i].x,o.tail[i].y);ctx.stroke();
+  }
+  const blink=.55+.45*Math.sin(gameTime*2.2+o.phase);const pulse=.85+blink*.3;
+  const r=(o.state==="queued"?7:5)*pulse;
+  const g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,17);
+  g.addColorStop(0,"rgba(255,80,80,"+(.5*blink)+")");g.addColorStop(1,"rgba(230,30,30,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,17,0,TAU);ctx.fill();
+  ctx.fillStyle=o.state==="queued"?"#ff2222":"rgba(230,30,30,"+(.45+.55*blink)+")";ctx.strokeStyle="#7a0d0d";ctx.lineWidth=1.1;
+  ctx.beginPath();ctx.arc(o.x,o.y,r,0,TAU);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#fffde4";ctx.beginPath();ctx.arc(o.x-1,o.y-1,r*.57,0,TAU);ctx.fill();
+  if(o.state==="queued"){
+   ctx.strokeStyle="#fff7cd";ctx.lineWidth=2;ctx.beginPath();ctx.arc(o.x,o.y,r+4+Math.sin(gameTime*24)*2,0,TAU);ctx.stroke();
+  }
+ }
+ for(const b of blasts){
+  const t=b.age/b.life,r=b.r*Math.min(1,b.age/.22);
+  ctx.globalAlpha=(1-t)*.72;ctx.fillStyle=t<.25?"#fff3a0":"#f2c94c";ctx.strokeStyle="#ce572b";ctx.lineWidth=3*(1-t)+1;
+  ctx.beginPath();
+  for(let i=0;i<32;i++){
+   const a=i/32*TAU,rr=r*(i%2?.86:1);
+   if(!i)ctx.moveTo(b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr);
+   else ctx.lineTo(b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr);
+  }
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.globalAlpha=1-t;ctx.strokeStyle="#fff8dc";ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(b.x,b.y,r*.67,0,TAU);ctx.stroke();ctx.globalAlpha=1;
+ }
+ for(const p of particles){
+  ctx.globalAlpha=1-p.age/p.life;ctx.fillStyle="#4a4741";ctx.fillRect(p.x,p.y,p.size,p.size);
+ }
+ ctx.globalAlpha=1;
+ for(const w of words){
+  const t=w.age/w.life;
+  ctx.save();ctx.translate(w.x,w.y-t*22);ctx.rotate(w.angle);
+  const s=Math.min(1,w.age/.09);ctx.scale(s,s);ctx.globalAlpha=Math.min(1,(1-t)*4);
+  ctx.font="1000 "+(23+w.level*3)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.lineJoin="round";ctx.strokeStyle="#fff8df";ctx.lineWidth=8;ctx.strokeText(w.text,0,0);
+  ctx.strokeStyle="#172431";ctx.lineWidth=4;ctx.strokeText(w.text,0,0);
+  ctx.fillStyle=w.level>=2?"#f2c94c":"#fff7da";ctx.fillText(w.text,0,0);ctx.restore();
+ }
+ ctx.restore();
+}
+function frame(now){
+ const wallDt=Math.max(0,(now-last)/1000);last=now;
+ if(state!=="result")update(Math.min(wallDt,.035),wallDt);
+ draw();requestAnimationFrame(frame);
+}
+setup();resize();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
